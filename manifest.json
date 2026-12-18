@@ -1,0 +1,31 @@
+{
+  "name": "FORKAL — Forklift & Kalmar Monitoring",
+  "short_name": "FORKAL",
+  "description": "Dashboard Publik monitoring Forklift & Kalmar CKB Logistik (HM, BBM, Preventive Maintenance, Keluhan).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9f1ee",
+  "theme_color": "#06604b",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

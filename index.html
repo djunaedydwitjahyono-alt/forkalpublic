@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORKAL — Dashboard Publik | Forklift &amp; Kalmar Monitoring - CKB Logistik</title>
+  <meta name="theme-color" content="#06604b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FORKAL">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+  <script src="./config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--navy:#063f36;--orange:#F28C28;--g9:#043a31;--g7:#06604b;--g5:#0b8f69;--ink:#0b2a26;--line:#dcebe7;--shadow:0 6px 18px rgba(6,70,58,.10)}
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:#e9f1ee;font-family:'Plus Jakarta Sans','Poppins',system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0}
+button{font-family:inherit}
+.text-navy{color:var(--navy)}.text-orange{color:var(--orange)}
+.loader-overlay{position:fixed;inset:0;background:rgba(3,45,38,.78);backdrop-filter:blur(3px);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+
+/* ---------- HEADER ---------- */
+.hdr{position:relative;display:flex;align-items:stretch;gap:20px;min-height:128px;padding:0 20px;background:#fff;border-bottom:4px solid var(--g7);box-shadow:0 4px 16px rgba(6,70,58,.10)}
+.hdr::after{content:"";position:absolute;left:0;bottom:-4px;width:180px;height:4px;background:var(--orange)}
+.brand{display:flex;align-items:center;gap:22px;flex:none}
+.logo{width:clamp(130px,11.5vw,192px);height:auto;flex:none}
+.brand-tx{border-left:2px solid #0b6b52;padding-left:22px}
+.brand-tx h1{font-size:clamp(20px,2.1vw,36px);font-weight:800;font-style:italic;line-height:1.1;color:#05493a;letter-spacing:-.4px}
+.brand-tx p{margin:4px 0 0;font-size:clamp(12px,1.15vw,19px);font-weight:600;color:#33514d}
+.art{flex:1;min-width:0;width:0;height:124px;align-self:flex-end}
+.hdr-right{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:8px}
+.badge-publik{display:flex;align-items:center;gap:10px;background:var(--g7);color:#fff;font-weight:800;font-size:clamp(13px,1.05vw,18px);padding:.55em 1.2em;border-radius:10px;white-space:nowrap}
+.datebox{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:6px 13px;font-weight:700;font-size:clamp(11px,.85vw,14px);white-space:nowrap}
+.datebox i{color:var(--g7)}
+
+/* ---------- MAIN ---------- */
+.main{display:flex;flex-direction:column;gap:12px;padding:14px 14px 22px;max-width:2200px;margin:0 auto}
+.card{background:rgba(255,255,255,.92);border:1px solid #fff;border-radius:16px;box-shadow:var(--shadow);min-width:0}
+
+.kpi-grid{display:grid;gap:11px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.kpi{--c:#0b8f69;--c2:#12a57c;--soft:#d3f2ea;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:11px clamp(10px,1.2vw,20px) 13px;text-align:left;cursor:pointer;border:2px solid #fff;border-radius:18px;color:var(--ink);
+  background:linear-gradient(155deg,#fff 18%,var(--soft) 100%);box-shadow:var(--shadow);transition:transform .16s,box-shadow .16s}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(6,70,58,.18)}
+.kpi:focus-visible,.ibtn:focus-visible,.btn-pdf:focus-visible,.act:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.kpi-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:23px;background:linear-gradient(145deg,var(--c2),var(--c));box-shadow:0 8px 14px -5px var(--c);margin-bottom:5px}
+.kpi-ic svg{width:32px;height:32px}
+.kpi small{font-size:clamp(10.5px,.86vw,14.5px);font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kpi .v{font-size:clamp(21px,2.05vw,35px);font-weight:800;line-height:1.05;white-space:nowrap;color:#062f2b;letter-spacing:-.5px}
+.kpi .v em{font-style:normal;font-size:clamp(11px,.95vw,16px);letter-spacing:0}
+.k-amber{--c:#f2a007;--c2:#ffc233;--soft:#fdf0c9}
+.k-red{--c:#dc3030;--c2:#fa5f55;--soft:#fbd7d7}
+.k-blue{--c:#1d86c9;--c2:#3aa9e6;--soft:#d5ecfb}
+.k-orange{--c:#f07c0a;--c2:#ffa126;--soft:#fde6d3}
+.k-green{--c:#1d9a35;--c2:#37bd4c;--soft:#d9f7d6}
+
+.grid-charts{display:grid;gap:11px;grid-template-columns:minmax(0,.8fr) minmax(0,1.32fr) minmax(0,1.27fr) minmax(0,1.13fr)}
+.grid-charts>.card{padding:13px 14px 10px;display:flex;flex-direction:column}
+.ctitle{display:flex;align-items:center;gap:9px;font-size:clamp(13.5px,.95vw,16px);font-weight:800;line-height:1.25;margin-bottom:6px}
+.ctitle>i{color:var(--g5);font-size:18px}
+.legend-chip{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;white-space:nowrap}.legend-chip i{width:12px;height:12px;border-radius:3px;background:#2ccfae}
+.chart-box{position:relative;height:222px;min-width:0}
+.donut-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.donut{position:relative;width:146px;height:146px;flex:none}
+.donut-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.donut-c b{font-size:36px;line-height:1}.donut-c span{font-size:18px;font-weight:800}
+#statusLegend{width:100%}
+.dl{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:11.5px;font-weight:700;white-space:nowrap}.dl i{width:12px;height:12px;border-radius:50%;flex:none}.dl span{width:76px}.dl b{font-weight:700}
+.bhm-scroll{max-height:206px;overflow-y:auto;overflow-x:hidden}
+.bhm-wrap{position:relative;width:100%}
+.bhm-sum{margin-top:auto;padding-top:4px;font-size:11px;font-weight:600;color:#4b6b66;text-align:right}.bhm-sum b{color:var(--ink)}
+
+/* ---------- MONITORING FLEET ---------- */
+.fleet{padding:10px 10px 12px;scroll-margin-top:8px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:2px 2px 10px 4px}
+.toolbar h3{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:18px;font-weight:800}
+.toolbar h3 svg{width:36px;height:34px;color:var(--g7)}
+.ctl{display:flex;align-items:center;gap:6px;height:36px;padding:0 8px 0 11px;border:1px solid var(--line);border-radius:9px;background:#fff;box-shadow:0 3px 9px rgba(6,70,58,.08);font-size:12px;font-weight:700;white-space:nowrap;margin:0}
+.ctl i{color:var(--g9)}
+.ctl select,.ctl input{border:0;outline:0;background:transparent;font:700 12px 'Plus Jakarta Sans',sans-serif;color:var(--ink);cursor:pointer}
+.ctl input{width:158px;cursor:text;font-weight:600}
+.ctl:focus-within{border-color:var(--g5);box-shadow:0 0 0 3px rgba(11,143,105,.18)}
+.ibtn,.btn-pdf{height:36px;border:0;border-radius:9px;color:#fff;background:linear-gradient(180deg,#0a8062,#045141);box-shadow:0 5px 12px rgba(4,81,65,.3);cursor:pointer}
+.ibtn{width:44px;font-size:16px}
+.btn-pdf{display:inline-flex;align-items:center;gap:8px;padding:0 15px;font-size:12.5px;font-weight:800}
+.ibtn:hover,.btn-pdf:hover{filter:brightness(1.12)}
+.grid-bottom{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) clamp(320px,25vw,390px);align-items:start}
+.tbl-wrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.ftable{width:100%;font-size:12.5px;border-collapse:separate;border-spacing:0}
+.ftable thead th{position:sticky;top:0;z-index:1;background:linear-gradient(180deg,#07715a,#045141);color:#fff;font-weight:700;padding:10px 6px;text-align:center;white-space:nowrap;font-size:12px}
+.ftable td{padding:7px 6px;text-align:center;border-bottom:1px solid #e4efec;font-weight:700;white-space:nowrap}
+.ftable tbody tr:hover{background:#effaf6}
+.lamb{display:inline-block;min-width:58px;padding:2px 12px;border-radius:99px;background:linear-gradient(180deg,#0b8466,#055a48);color:#fff;font-weight:800;font-size:12px;text-align:center}
+.pill{display:inline-block;min-width:76px;padding:2px 11px;border-radius:99px;font-weight:800;font-size:11.5px;text-align:center}
+.p-green{background:#c9f4cf;color:#0f6b2c}.p-yellow{background:#ffe9a3;color:#6f4a00}.p-orange{background:#ffdcae;color:#8f4a00}
+.p-red{background:#ffd3d3;color:#b91c1c}.p-blue{background:#cfe5ff;color:#124f9e}
+.act{background:none;border:0;cursor:pointer;font-size:16px;padding:2px 8px;color:var(--g5)}.act:hover{transform:scale(1.18)}
+
+.side-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.side-card{padding:11px 11px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 10px rgba(6,70,58,.07)}
+.side-card h4{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:4px}
+.kel{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #e4efec}.kel:last-child{border-bottom:0}
+.kel-ic{width:36px;height:36px;border-radius:50%;background:#ffe9e0;color:#ef7a18;display:grid;place-items:center;flex:none}.kel-ic svg{width:25px;height:25px}
+.kel>div{flex:1;min-width:0}.kel .id{font-weight:800;font-size:12px}.kel .ds{font-size:11px;font-weight:600;color:#33514d;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kel .pill{flex:none;min-width:0;font-size:10px;padding:2px 8px;white-space:nowrap}
+.mini{width:100%;font-size:12px;border-collapse:separate;border-spacing:0;margin-top:6px}
+.mini th{background:linear-gradient(180deg,#07715a,#045141);color:#fff;padding:8px 3px;font-size:11px;text-align:center}
+.mini th:first-child{border-top-left-radius:8px}.mini th:last-child{border-top-right-radius:8px}
+.mini td{padding:7px 3px;text-align:center;font-weight:700;border-bottom:1px solid #e4efec}
+.mini td.tgt{color:var(--g5)}.mini .pill{min-width:58px;font-size:11px;padding:2px 7px}
+.empty{padding:20px;text-align:center;color:#5f7d78;font-size:12.5px;font-weight:600}
+
+/* ---------- MODAL ---------- */
+.bg-white.rounded-2xl{border:1px solid var(--line);box-shadow:0 18px 44px rgba(3,45,38,.3);border-radius:18px}
+.kd-sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.kd-chip{background:#eff8f5;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:600;color:#4b6b66}
+.kd-chip b{display:block;font-size:18px;color:var(--navy)}
+.kd-bar{height:7px;border-radius:99px;background:#e2f1ed;overflow:hidden;min-width:90px}
+.kd-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3fc455,#08714f)!important}
+.sub-table{width:100%;font-size:13px;border-collapse:separate;border-spacing:0}
+.sub-table thead th{background:linear-gradient(180deg,#07715a,#045141);color:#fff;font-weight:700;padding:11px 12px;text-align:left;white-space:nowrap;font-size:12px}
+.sub-table thead th.c,.sub-table tbody td.c{text-align:center}
+.sub-table thead th.r,.sub-table tbody td.r{text-align:right}
+.sub-table tbody td{padding:10px 12px;border-bottom:1px solid #e4efec;color:#24423e;font-weight:500;vertical-align:middle}
+.sub-table tbody tr:hover{background:#effaf6}
+input:focus,select:focus{outline:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media(min-width:1100px) and (max-width:1439px){
+  .kpi-grid{gap:8px}.kpi{padding:10px 10px 11px}.kpi-ic{width:44px;height:44px;font-size:19px}.kpi-ic svg{width:27px;height:27px}
+  .kpi .v{font-size:24px}.kpi small{font-size:10.5px}.kpi .v em{font-size:11px}
+}
+@media(max-width:1099px){
+  .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi .v{font-size:28px}.kpi small{font-size:12px}.kpi .v em{font-size:13px}
+}
+@media(max-width:1359px){
+  .grid-charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .donut-wrap{flex-direction:row;flex-wrap:wrap;gap:18px}#statusLegend{width:auto}
+}
+@media(max-width:1279px){
+  .grid-bottom{grid-template-columns:minmax(0,1fr)}
+  .side-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+}
+@media(max-width:899px){
+  .art{display:none}.hdr{justify-content:space-between;min-height:104px}
+}
+@media(max-width:639px){
+  .hdr{flex-direction:column;gap:10px;padding:14px 14px 12px}
+  .brand{gap:12px}.logo{width:112px}.brand-tx{padding-left:12px}.brand-tx h1{font-size:17px}.brand-tx p{font-size:10.5px}
+  .hdr-right{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .badge-publik{font-size:11.5px}
+  .main{padding:10px}
+}
+@media(max-width:767px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi:last-child{grid-column:span 2}
+  .grid-charts{grid-template-columns:minmax(0,1fr)}
+  .toolbar h3{width:100%;font-size:16px}
+  .ctl{flex:1 1 140px;justify-content:space-between}.ctl.search{flex-basis:100%;justify-content:flex-start}.ctl input{width:100%}
+  .btn-pdf{flex:1;justify-content:center}
+  .side-col{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* fallback utilitas dasar (jika CDN Tailwind belum termuat) */
+.hidden{display:none!important}
+
+  </style>
+</head>
+<body>
+
+<div id="adminLoader" class="loader-overlay hidden">
+  <i class="fas fa-circle-notch fa-spin text-4xl text-orange mb-3"></i>
+  <p id="adminLoaderText" class="text-sm font-semibold">Memuat data fleet...</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ic-fork" viewBox="0 0 64 64" fill="currentColor"><path d="M6 34a4 4 0 0 1 4-4h2l3-17a3 3 0 0 1 3-2.5h13a3 3 0 0 1 2.7 1.700L42 31v15h-3.500a8 8 0 0 0-14.500 0h-2a8 8 0 0 0-14.500 0H6zM19.500 15.500 17 30h18.500l-7-14.500z"/><circle cx="14.500" cy="49" r="6"/><circle cx="31.500" cy="49" r="6"/><path d="M45 6h5v40h11v5H45z"/></symbol>
+</defs></svg>
+
+<div id="adminAppShell" class="app">
+  <header class="hdr">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 2000 740" role="img" aria-label="CKB Integrated Logistics Services"><path d="M0 0 C0.7 -0 0.7 -0 4.4 -0 C40.5 0 75.9 2.4 111.6 8.2 C112.8 8.4 114 8.6 115.2 8.8 C138.6 12.5 162.5 18.1 183.6 29.2 C185.3 30.1 187 30.9 188.8 31.7 C222.1 49.4 246.3 80 258 115.6 C262.5 130.7 265 146.5 265.6 162.2 C265.6 164 265.7 165.7 265.8 167.5 C265.8 169.4 265.9 171.3 265.9 173.2 C266 174.9 266 176.7 266.1 178.5 C265.5 183.9 264.6 185.7 260.6 189.2 C256 191.2 252 191.5 247.1 191.5 C245.6 191.5 244 191.5 242.5 191.5 C240.8 191.5 239.2 191.5 237.5 191.5 C236.6 191.5 236.6 191.5 232.2 191.5 C226.4 191.6 220.7 191.6 214.9 191.6 C211.9 191.6 208.9 191.6 205.9 191.6 C196.5 191.6 187.1 191.6 177.6 191.6 C167.9 191.6 158.2 191.6 148.5 191.6 C140.2 191.6 131.8 191.6 123.5 191.6 C118.5 191.6 113.5 191.6 108.6 191.6 C103 191.6 97.5 191.6 91.9 191.6 C91.1 191.6 91.1 191.6 86.9 191.6 C85.4 191.6 83.9 191.6 82.3 191.6 C81 191.6 79.7 191.6 78.3 191.6 C73.9 191.2 70.6 190.2 66.6 188.2 C63.2 182.6 63.2 180.1 63.1 173.6 C62.5 157.9 56.6 144.6 45.6 133.2 C23.1 114.5 -7.5 112.2 -35.5 114.7 C-71.2 120.1 -101.7 137 -123.1 166 C-150.1 203.9 -167.8 254.5 -161.2 301.3 C-157.4 321.2 -147.7 338.1 -131.1 349.6 C-125 353.5 -119.3 356.2 -112.4 358.2 C-111.2 358.6 -110 359 -108.8 359.3 C-75.5 368.8 -39.1 361.2 -9.2 344.9 C10.3 333.5 25.7 316.9 37.3 297.7 C40.3 293.2 43.4 290 48.6 288.2 C53.4 288 58.2 287.8 63 287.7 C64.7 287.7 66.3 287.6 68 287.6 C96 287 124 287 152 287 C160.5 287 169.1 287 177.6 287 C184.2 286.9 190.9 286.9 197.5 286.9 C200.7 286.9 203.8 286.9 207 286.9 C211.3 286.9 215.7 286.9 220.1 286.9 C221.4 286.9 222.7 286.9 224 286.9 C230.1 286.9 233.2 287.1 238.6 290.2 C241.3 295.7 240.4 297.4 238.6 303.2 C236.7 307 234.8 310.6 232.8 314.2 C230.6 318.2 228.5 322.3 226.5 326.4 C215.9 347.7 202.8 367.8 186.5 385.1 C183.9 387.9 181.3 390.8 178.8 393.6 C175 397.9 170.9 401.6 166.6 405.2 C165.7 406 164.9 406.7 164 407.5 C148.4 421 130.4 431.1 111.6 439.2 C109.4 440.4 107.2 441.5 105.1 442.7 C98.5 446 91.9 448.1 84.8 450 C80.7 451.2 76.8 452.6 72.9 454.2 C63 458 52.8 460.6 42.6 463.2 C41.4 463.6 40.2 463.9 38.9 464.2 C-32.3 482.7 -112.7 481.4 -184.9 470.9 C-189.1 470.3 -193.3 469.7 -197.5 469.2 C-244.7 462.4 -294.8 441.8 -324.4 403.1 C-328.3 397.6 -331.9 392 -335.4 386.2 C-335.8 385.7 -335.8 385.7 -337.6 383.1 C-361.8 344.6 -360.9 287.7 -351.8 244.8 C-345.4 218 -337.2 192.1 -325.4 167.2 C-325.2 166.7 -325.2 166.7 -323.8 163.7 C-316.3 148.2 -307.3 133.6 -296.4 120.2 C-295.3 118.7 -294.1 117.2 -292.9 115.6 C-289.4 111.2 -285.7 107 -281.8 102.9 C-279.9 100.7 -278 98.5 -276.1 96.3 C-258.5 76.6 -237.2 61.4 -214.4 48.2 C-213.4 47.6 -212.3 46.9 -211.2 46.3 C-175 24.8 -133.8 13.7 -92.6 6.8 C-92.1 6.7 -92.1 6.7 -89.6 6.3 C-75.9 4 -62.3 2.3 -48.4 1.2 C-47.1 1.1 -45.8 1 -44.5 0.9 C-29.7 -0.1 -14.8 0 0 0 Z " fill="#05573f" transform="translate(436.4375,51.75)"/><path d="M0 0 C1.4 -0 2.7 -0 4.1 -0 C4.8 -0 4.8 -0 8.6 -0 C9.3 -0 9.3 -0 13.3 -0 C18.5 -0 23.6 -0 28.8 -0 C32.4 -0 35.9 -0 39.5 -0.1 C47 -0.1 54.6 -0.1 62.1 -0.1 C71.7 -0 81.3 -0.1 91 -0.1 C98.4 -0.1 105.8 -0.1 113.2 -0.1 C116.7 -0.1 120.3 -0.1 123.8 -0.1 C128.8 -0.1 133.8 -0.1 138.7 -0.1 C140.2 -0.1 141.7 -0.1 143.2 -0.1 C144.5 -0.1 145.9 -0.1 147.3 -0.1 C147.9 -0.1 147.9 -0.1 150.9 -0.1 C154.8 0.3 157.7 1.5 161.2 3.3 C164.2 9.3 162.1 17.1 160.4 23.3 C158.3 30.7 156.7 38.2 155.1 45.7 C152.3 58.6 149.3 71.4 146.1 84.2 C145.7 85.8 145.3 87.5 144.9 89.2 C142.2 99.6 139.3 109.9 136.2 120.3 C131.6 136.1 127.5 151.9 124.4 168.1 C122.7 176.5 120.4 184.4 117.4 192.5 C115.8 197.7 114.4 202.9 116.2 208.3 C120.2 209.3 120.2 209.3 123 208.3 C126.3 206.2 128.5 203.8 131 200.8 C138.1 192.6 146 185.3 154.2 178.3 C163.3 170.1 172.2 161.7 181 153.3 C193.9 141.2 206.7 129.2 219.8 117.4 C221.4 116 223.1 114.5 224.7 113 C228.9 109.2 233.2 105.5 237.7 101.9 C242.7 97.8 247.2 93.4 251.7 88.8 C255 85.5 258.6 82.4 262.2 79.3 C263.7 77.8 265.2 76.3 266.7 74.8 C270.7 70.7 274.9 67 279.2 63.3 C281.3 61.3 283.5 59.3 285.6 57.4 C293.7 49.9 301.9 42.5 310.5 35.5 C314 32.6 317.3 29.6 320.7 26.5 C323.3 24.2 326.1 21.9 328.8 19.7 C332.2 17 335.4 14.1 338.5 11 C343.5 6 348.1 1.4 355.5 1.1 C356.8 1.1 358.2 1.1 359.6 1.1 C361.2 1.1 362.7 1.1 364.4 1.1 C365.2 1.1 365.2 1.1 369.6 1.2 C371.4 1.2 373.2 1.2 375.1 1.2 C379 1.2 382.9 1.2 386.9 1.2 C393.1 1.2 399.4 1.2 405.6 1.2 C420 1.2 434.3 1.2 448.7 1.3 C461.9 1.3 475 1.3 488.2 1.3 C494.4 1.3 500.6 1.3 506.8 1.3 C511.5 1.4 516.3 1.4 521.1 1.4 C521.9 1.4 521.9 1.4 526.3 1.4 C527.8 1.4 529.4 1.4 531.1 1.4 C532.4 1.4 533.8 1.4 535.2 1.4 C539.6 1.2 543.9 0.8 548.2 0.3 C554 -0.1 554 -0.1 559.2 0.3 C560.5 1.6 561.9 2.9 563.2 4.3 C561.1 13.6 553.7 18.9 546.2 24.1 C537.9 30.1 530.3 37.2 522.7 44.1 C520.1 46.3 517.5 48.5 514.9 50.6 C509.5 54.9 504.5 59.6 499.4 64.4 C496.6 66.9 493.7 69.3 490.8 71.7 C486.4 75.2 482.3 78.9 478.2 82.8 C473.3 87.4 468.3 91.7 463 96 C459.8 98.6 456.8 101.4 453.7 104.3 C448.9 108.7 444 112.9 439 117 C434.9 120.4 431.1 124 427.2 127.6 C424.5 130 421.7 132.4 418.8 134.6 C414.4 138.2 410.3 141.9 406.2 145.8 C401.3 150.4 396.3 154.7 391 159 C387.8 161.6 384.6 164.4 381.4 167.1 C375.6 172.1 369.7 176.9 363.7 181.5 C359.1 185.1 354.7 188.9 350.3 192.6 C347.3 195.2 344.2 197.6 341.2 200.1 C334.1 205.9 334.1 205.9 332.2 210.3 C332.4 217.3 334.8 221.3 338.8 227 C343.6 233.9 348.1 240.9 352.2 248.3 C360.6 262.5 370.1 276 379.5 289.6 C383.6 295.4 387.6 301.3 391.4 307.3 C393.5 310.7 395.7 314 398 317.3 C402.6 324.2 407 331.3 411.3 338.4 C414.5 343.7 417.7 349 421 354.2 C421.2 354.6 421.2 354.6 422.6 356.9 C425.4 361.3 428.2 365.8 431 370.1 C433.6 374.3 436.2 378.5 438.7 382.8 C443.4 390.6 448.2 398.2 453.2 405.8 C456 409.9 458.7 414.2 461.4 418.4 C463.3 421.4 465.2 424.4 467.1 427.3 C470.8 433.2 471.5 435.3 471.2 442.3 C467.2 446.3 461.7 445.4 456.4 445.4 C454.5 445.4 452.7 445.4 450.8 445.4 C448.7 445.4 446.6 445.4 444.6 445.4 C442.4 445.4 440.3 445.5 438.1 445.5 C432.2 445.5 426.3 445.5 420.4 445.5 C416.7 445.5 413.1 445.5 409.4 445.5 C397.9 445.5 386.4 445.5 374.8 445.6 C361.6 445.6 348.3 445.6 335 445.6 C324.7 445.7 314.4 445.7 304.2 445.7 C298 445.7 291.9 445.7 285.8 445.7 C280 445.7 274.2 445.7 268.4 445.7 C266.3 445.7 264.2 445.7 262.1 445.8 C259.2 445.8 256.3 445.8 253.4 445.7 C251.8 445.8 250.2 445.8 248.5 445.8 C243.7 445.2 241.1 444.1 237.2 441.3 C231.5 433.4 227.3 424.8 222.8 416.1 C218.9 408.7 214.5 401.5 210.2 394.3 C188.6 357.5 188.6 357.5 183.2 345.3 C180.1 343.7 177.7 344 174.2 344.3 C168.8 346.9 165 351.4 160.9 355.6 C158.4 358.1 155.8 360.3 153.1 362.4 C146.8 367.5 141 373 135.2 378.5 C130.6 382.8 126 387.1 121.4 391.4 C119.2 393.3 117.1 395.3 114.9 397.4 C109.1 402.8 103.2 408 97 413 C93.9 415.5 91.1 418.1 88.2 420.8 C83.5 425.1 78.8 429.2 73.8 433.2 C71.4 435.1 69.1 437.1 66.7 439.1 C57.9 445.3 49.8 446.9 39.2 446.6 C38 446.6 36.8 446.6 35.6 446.6 C31.7 446.6 27.8 446.5 23.8 446.4 C18 446.4 12.2 446.4 6.4 446.3 C5.7 446.3 5.7 446.3 1.7 446.3 C-11.7 446.2 -25.1 446.4 -38.5 446.6 C-40.6 446.6 -42.8 446.6 -44.9 446.7 C-53.3 446.8 -61.8 446.9 -70.2 447.1 C-76.2 447.2 -82.1 447.3 -88 447.3 C-89.8 447.4 -91.6 447.4 -93.5 447.4 C-95.1 447.5 -96.8 447.5 -98.5 447.5 C-99.9 447.5 -101.4 447.6 -102.9 447.6 C-107.1 447.2 -110 446.3 -113.8 444.3 C-117.7 438.4 -116 430.4 -114.8 423.8 C-114.3 421.9 -113.9 420.1 -113.4 418.2 C-113.1 417.2 -112.9 416.1 -112.6 415.1 C-111.8 411.9 -111 408.7 -110.2 405.4 C-109.6 403.3 -109.1 401.2 -108.6 399.1 C-106.3 389.8 -103.9 380.5 -101.4 371.2 C-98.6 360.5 -96 349.8 -93.6 338.9 C-93.2 337.3 -92.9 335.6 -92.5 333.9 C-90.3 324.2 -88.2 314.4 -86 304.7 C-81.8 285.5 -77.6 266.2 -72.9 247.1 C-66.1 219.5 -59.4 191.9 -54.2 163.9 C-50.7 145.2 -46.3 126.7 -41.9 108.2 C-39.8 99.4 -37.8 90.7 -35.8 81.9 C-32.3 67.1 -28.9 52.3 -25.1 37.7 C-24.1 33.7 -23.2 29.7 -22.3 25.7 C-22.1 25.2 -22.1 25.2 -21.5 22.4 C-21 20.3 -20.5 18.2 -20.1 16.1 C-18.7 10.3 -17.2 6.3 -12.8 2.3 C-8.4 0.5 -4.7 0 0 0 Z " fill="#05573f" transform="translate(782.7866058349609,70.73930358886719)"/><path d="M0 0 C0.7 -0 0.7 -0 4.3 -0 C5.8 -0 7.3 -0 8.9 -0 C9.8 -0 9.8 -0 13.9 -0 C19.4 -0 25 -0 30.5 -0 C34.4 -0 38.4 -0 42.3 -0 C52 -0 61.6 -0 71.2 -0 C79.1 -0 86.9 -0 94.8 -0 C95.9 -0 97 -0 98.1 -0 C100.4 -0 102.7 -0 104.9 -0 C126.2 -0 147.4 -0 168.7 -0 C186.9 0 205.1 0 223.3 -0 C244.5 -0 265.6 -0 286.8 -0 C289 -0 291.3 -0 293.5 -0 C294.7 -0 295.8 -0 296.9 -0 C304.7 -0 312.5 -0 320.4 -0 C329.9 -0 339.4 -0 349 -0 C353.8 -0 358.7 -0 363.6 -0 C368.9 -0 374.1 -0 379.4 -0 C380.2 -0 380.2 -0 384 -0 C414.9 0.1 442.7 11.9 465.1 33 C469.9 38 473.7 43.4 477.3 49.3 C477.6 49.8 477.6 49.8 479.3 52.5 C481.6 57 483.3 61.5 484.9 66.3 C485.5 68 486.1 69.8 486.8 71.5 C492.1 88.5 491.4 110.7 485.3 127.3 C485 127.9 485 127.9 484 131.3 C477.1 153.4 462.8 171 443.3 183.3 C439.6 185 436.2 186.1 432.3 187.3 C423.6 189.9 423.6 189.9 419.3 194.3 C419.2 198.2 419.5 200.4 422.1 203.4 C425.7 205.5 429.5 206.7 433.4 208.1 C438 210 441.5 213 445.3 216.3 C446.6 217.3 447.9 218.4 449.3 219.6 C466.4 235.6 478.2 260.6 480.1 284 C481.4 325.3 471.1 363.5 442.9 395 C431.6 406.7 419.2 416.6 404.3 423.3 C402.9 424 401.6 424.7 400.3 425.4 C396 427.3 391.9 428.8 387.4 430.2 C384.3 431.2 381.3 432.5 378.2 433.8 C365.6 438.6 352.2 440.4 338.9 441.9 C337.9 442.1 336.8 442.2 335.8 442.3 C305.8 445.4 275.4 444.4 245.3 444.4 C238.8 444.4 232.3 444.5 225.7 444.5 C220.7 444.5 215.6 444.5 210.6 444.5 C208.1 444.5 205.7 444.5 203.3 444.5 C200 444.5 196.6 444.5 193.3 444.5 C192.3 444.5 192.3 444.5 187.5 444.5 C183.3 444.3 183.3 444.3 181.3 442.3 C180.9 436.6 182.4 433.6 186 429.5 C189.4 426 192.9 422.7 196.6 419.4 C207.6 409.3 218 398.6 228.6 387.9 C232.8 383.6 237.1 379.3 241.4 375 C242.4 374 243.4 373.1 244.4 372.1 C249.5 366.9 254.7 362 260.3 357.3 C267.6 350.2 274.6 343 281.3 335.3 C283.5 333 285.8 330.7 288.1 328.4 C290 326.5 291.8 324.4 293.6 322.4 C297.3 318 299.5 316.4 305.3 315.3 C310.3 318.3 310.3 318.3 313.2 321.9 C316.3 325.3 316.3 325.3 319.4 326.3 C322.3 326.3 322.3 326.3 326.3 324.3 C328.4 320 327.6 314.3 327.8 309.5 C327.8 308.3 327.8 307 327.9 305.7 C328 301.6 328.1 297.5 328.3 293.4 C328.4 288.1 328.6 282.7 328.8 277.4 C328.8 276.1 328.8 274.9 328.9 273.6 C329 268.7 329.3 264.1 330.3 259.3 C330.6 252.7 330.7 250 327.3 244.3 C324.1 242.7 321 243.2 317.5 243.2 C316.6 243.2 316.6 243.2 312.4 243.2 C310.7 243.2 308.9 243.2 307 243.3 C305.2 243.3 303.3 243.3 301.5 243.3 C297.6 243.4 293.7 243.4 289.8 243.4 C283.8 243.5 277.9 243.5 271.9 243.6 C268.2 243.6 264.4 243.7 260.6 243.7 C258.8 243.7 257 243.7 255.2 243.7 C253.5 243.8 251.9 243.8 250.2 243.8 C248.7 243.8 247.3 243.8 245.7 243.8 C242.3 244.3 242.3 244.3 239.3 247.3 C239.3 248.9 239.3 250.6 239.3 252.3 C241.3 254.3 241.3 254.3 244.3 256.3 C251.2 261.1 251.2 261.1 252.3 263.3 C252.8 269.2 251.7 272.4 248.3 277.3 C245.8 279.8 243.3 282.3 240.8 284.8 C237.4 288.1 234.3 291.7 231.3 295.3 C226.2 301 221.1 306.5 215.6 311.9 C213.7 313.8 211.9 315.8 210.1 317.9 C206.2 322.4 202 326.6 197.8 330.9 C197.4 331.3 197.4 331.3 195.4 333.3 C193.7 335 192 336.6 190.4 338.3 C187.8 340.8 185.3 343.3 182.8 345.9 C181.1 347.5 179.5 349.1 177.9 350.8 C177.1 351.5 176.4 352.3 175.6 353 C171 357.6 166.2 362 161.3 366.3 C159.5 368 157.9 369.8 156.3 371.6 C144.7 384.4 132.8 396.8 120.5 408.9 C115.5 413.9 110.8 418.9 106.3 424.3 C95.6 435.8 86.4 444.5 70.1 445.4 C66.6 445.5 63.2 445.5 59.7 445.5 C58.4 445.5 57.1 445.5 55.8 445.5 C53.2 445.5 50.5 445.5 47.8 445.5 C43.7 445.5 39.6 445.5 35.6 445.5 C33 445.5 30.4 445.5 27.8 445.5 C27.2 445.5 27.2 445.5 24.1 445.5 C15.5 445.5 15.5 445.5 13.3 443.3 C15.2 433.4 21.8 427.5 29.3 421.3 C37.8 413.1 37.8 413.1 41.2 408.8 C43.4 406 45.8 403.7 48.3 401.3 C50.9 398.5 53.5 395.7 56.1 392.9 C57.5 391.5 58.8 390.1 60.2 388.6 C62.8 385.8 65.4 382.9 67.9 380.1 C73.6 373.6 79.6 367.5 86.1 361.9 C92.1 356.6 97.6 350.9 103.3 345.3 C107 341.5 110.8 337.7 114.6 333.9 C118 330.5 121.5 327.1 124.9 323.7 C126.7 321.8 128.5 320 130.3 318.2 C133 315.6 135.6 313 138.2 310.4 C139 309.6 139.8 308.8 140.6 308 C145.4 303.2 149.9 298.3 154.3 293.3 C169.3 276.6 169.3 276.6 176.8 270.2 C182 265.6 186.9 260.7 191.8 255.8 C192.8 254.8 193.8 253.8 194.9 252.8 C196.9 250.7 199 248.6 201.1 246.5 C204.3 243.3 207.5 240.1 210.7 237 C212.7 234.9 214.7 232.9 216.8 230.8 C217.7 229.9 218.7 229 219.6 228 C224.7 222.9 229.6 217.7 234.3 212.3 C240.7 204.9 247.3 197.6 254.8 191.3 C258.3 188.3 258.3 188.3 261.9 184 C265.3 180.3 265.3 180.3 269.3 178.3 C275.3 178.3 275.3 178.3 277.8 180.4 C278.6 181.3 279.4 182.3 280.3 183.3 C281.1 184.2 281.9 185.1 282.8 186.1 C284.5 188 286.2 189.9 287.8 191.8 C290.3 194.3 290.3 194.3 294.3 196.3 C295.9 196.3 297.6 196.3 299.3 196.3 C303.1 191.2 302.7 188.5 302.7 182.2 C302.7 181.2 302.8 180.2 302.8 179.2 C302.8 175.9 302.8 172.6 302.9 169.4 C302.9 167.1 302.9 164.9 303 162.7 C303 159.3 303.1 156 303.1 152.7 C303.2 143.6 303.4 134.6 303.8 125.6 C303.8 124.4 303.8 123.3 303.9 122 C304 116.7 304.4 111.5 305.3 106.3 C305.5 100.6 305.4 97.5 303.3 92.3 C297.5 88.8 292.3 88.9 285.8 89 C284.7 89 283.7 89 282.7 89 C280.5 89 278.3 89.1 276.2 89.1 C270.5 89.2 264.9 89.2 259.2 89.2 C258.1 89.2 257 89.2 255.9 89.2 C246.4 89.3 236.9 89.1 227.4 88.8 C226.1 88.8 224.8 88.7 223.4 88.7 C218.9 88.5 214.7 88.4 210.3 87.3 C200.8 86.9 200.8 86.9 197.3 89.3 C196 94.3 196.8 95.8 199.3 100.3 C202.5 103.5 205.9 106.3 209.4 109.3 C212.3 112.3 212.3 112.3 213.3 115.2 C213.2 121.7 209.5 125.4 205 129.6 C202 132.5 199.1 135.4 196.4 138.6 C190.9 144.9 184.9 150.7 178.9 156.7 C178.3 157.3 178.3 157.3 175 160.5 C169.5 166 164.1 171.4 158.6 176.9 C154.6 180.9 150.6 184.9 146.6 188.8 C145.4 190.1 144.1 191.3 142.9 192.6 C137.1 198.3 131.5 204.1 126.3 210.3 C123.9 212.6 121.6 214.9 119.3 217.3 C114.4 222.1 109.8 227.1 105.3 232.3 C101 236.7 96.7 241.1 92 245 C85.4 250.7 79.4 257 73.3 263.1 C72 264.4 70.6 265.8 69.3 267.1 C65.7 270.7 62.2 274.2 58.7 277.7 C55.1 281.3 51.6 284.9 48 288.5 C41.7 294.8 35.4 301.1 29.1 307.4 C27.2 309.3 25.4 311.1 23.5 313 C20.5 316 17.7 319.3 14.8 322.6 C12.3 325.3 12.3 325.3 9 328 C2.2 333.9 -3.9 340.3 -10.2 346.7 C-12.4 348.8 -14.5 350.9 -16.6 353.1 C-20.3 356.8 -24 360.5 -27.7 364.3 C-32.2 368.7 -36.6 373.1 -41 377.6 C-43.8 380.4 -46.5 383.1 -49.3 385.9 C-55.3 391.9 -61.3 397.8 -67.7 403.3 C-68.9 404.4 -70.1 405.6 -71.2 406.8 C-74.7 410.3 -74.7 410.3 -78.7 413.7 C-82.8 417.3 -86.2 421.1 -89.7 425.3 C-97.9 434.8 -97.9 434.8 -101.7 437.3 C-103.4 437.3 -105 437.3 -106.7 437.3 C-109.5 430.3 -107.6 425.4 -105.7 418.4 C-102.9 408.5 -100.9 398.6 -99.2 388.4 C-96.1 369.5 -91.5 357.6 -77.5 343.9 C-76.8 343.1 -76 342.3 -75.2 341.5 C-72.7 339.1 -70.3 336.7 -67.8 334.3 C-65.4 331.8 -62.9 329.4 -60.4 327 C-58.9 325.4 -57.4 323.9 -55.9 322.4 C-51.3 317.9 -47 313.1 -42.7 308.3 C-40 305.6 -37.3 303 -34.5 300.4 C-18.2 285.3 -18.2 285.3 -11.6 277.6 C-7.7 273.2 -3.7 269.1 0.4 265 C1.1 264.3 1.9 263.5 2.7 262.7 C4.4 261 6.1 259.3 7.8 257.6 C10.4 255 13.1 252.3 15.8 249.7 C22.4 243.1 29 236.5 35.6 229.9 C41.2 224.3 46.8 218.7 52.4 213.1 C55 210.5 57.7 207.9 60.3 205.3 C61.9 203.7 63.5 202.1 65.1 200.5 C66.5 199.1 67.9 197.7 69.4 196.2 C73.2 192.4 76.7 188.3 80.3 184.3 C83.9 180.4 87.6 176.6 91.4 172.8 C92.4 171.8 93.3 170.8 94.3 169.8 C95.3 168.8 96.2 167.9 97.2 166.9 C97.6 166.4 97.6 166.4 99.8 164.3 C102.3 162.3 102.3 162.3 107.3 161.3 C111.6 163.4 114.2 166.3 117.3 169.9 C121.3 174.3 121.3 174.3 124.6 175.5 C127.3 175.3 127.3 175.3 130.3 172.3 C130.6 169 130.6 169 130.6 165 C130.6 163.5 130.6 162 130.6 160.5 C130.6 158.9 130.6 157.2 130.6 155.5 C130.6 153.9 130.6 152.2 130.6 150.5 C130.6 147 130.6 143.4 130.6 139.9 C130.6 134.5 130.6 129.1 130.6 123.6 C130.6 120.2 130.6 116.8 130.6 113.4 C130.6 112.5 130.6 112.5 130.6 108.4 C130.5 106.9 130.5 105.4 130.5 103.9 C130.5 102.5 130.5 101.2 130.5 99.8 C130.3 96.3 129.7 93.5 128.3 90.3 C124.7 89.1 121.8 89.1 118.1 89 C116.6 89 115.1 88.9 113.6 88.9 C112.8 88.9 112.8 88.9 108.7 88.8 C107 88.8 105.4 88.8 103.7 88.7 C100.2 88.7 96.7 88.6 93.2 88.6 C87.8 88.5 82.5 88.4 77.1 88.3 C73.7 88.2 70.3 88.2 66.9 88.1 C65.3 88.1 63.7 88.1 62.1 88 C60.6 88 59.1 88 57.5 88 C56.2 88 54.9 87.9 53.6 87.9 C50.3 88.3 50.3 88.3 46.3 91.3 C46.6 96.7 48.3 98.6 52.3 102.3 C58.1 108.7 58.1 108.7 59.3 113.3 C57.6 118.9 53.7 121.3 49.2 124.8 C43.5 129.6 38.3 134.9 33.1 140.2 C31.8 141.5 30.6 142.7 29.3 144 C26.7 146.6 24.1 149.2 21.5 151.8 C17.6 155.7 13.6 159.7 9.6 163.7 C7.1 166.2 4.6 168.7 2.1 171.3 C1.5 171.9 1.5 171.9 -1.5 174.9 C-7.1 180.5 -12.6 186.2 -17.7 192.3 C-19.3 193.9 -20.9 195.5 -22.6 197.1 C-23.4 198 -24.3 198.8 -25.1 199.7 C-26.9 201.4 -28.6 203.1 -30.4 204.8 C-36.3 210.7 -41.9 216.7 -47.2 223.2 C-52.8 230 -52.8 230 -57.7 231.5 C-60.7 231.3 -60.7 231.3 -62.7 229.3 C-63.5 222.6 -62.3 217.3 -60.5 210.8 C-57.3 198.7 -54.7 186.4 -52.2 174 C-49.5 161 -46.5 148.2 -43.1 135.3 C-41.5 129.4 -40.1 123.4 -38.7 117.4 C-38.3 115.2 -37.8 113 -37.2 110.8 C-37.1 110.3 -37.1 110.3 -36.5 107.5 C-35.3 102.2 -34 97 -32.7 91.7 C-32.5 90.7 -32.3 89.6 -32 88.6 C-30.8 83.4 -29.5 78.2 -28.2 73 C-25.1 60.7 -22.7 48.5 -20.7 36 C-19.8 30.4 -18.8 24.8 -17.8 19.3 C-17.7 18.5 -17.7 18.5 -17 14.6 C-15.6 9.7 -13.7 6.3 -10.7 2.3 C-6.5 0.1 -4.6 0 0 0 Z " fill="#05573f" transform="translate(1379.7496786117554,71.74831771850586)"/><path d="M0 0 C3.7 3.8 6 8.1 8.6 12.7 C10.7 16.2 10.7 16.2 12.6 18.7 C14.3 19 15.9 19.3 17.6 19.7 C18.2 18.7 18.7 17.8 19.2 16.8 C19.6 16.1 19.6 16.1 21.6 12.7 C22.5 11.1 23.4 9.4 24.2 7.8 C29.7 -1.2 38.2 -6.2 47.6 -10.3 C58.9 -12.6 68.7 -11.1 78.6 -5.4 C83 -2.1 85.9 0.5 87.6 5.7 C87.9 10.1 87.9 10.1 87.6 14.7 C83.6 18.7 83.6 18.7 80.4 19.4 C74.9 18.4 71.9 15.2 67.6 11.7 C62.2 9.2 57.2 8.8 51.6 10.8 C45.6 14.7 41.8 19.9 39.6 26.7 C38 36.5 39 42.7 44.5 51.1 C48.3 55.5 51.3 57.4 57 58.6 C61.8 58.7 64.4 57.9 68.6 55.7 C69.6 50.7 69.6 50.7 68.6 47.7 C67 47.1 65.4 46.5 63.8 45.9 C58.6 43.7 56.8 42.8 54.6 37.7 C54.5 33.8 55 32.3 57.7 29.5 C63.6 25.8 70.9 27 77.6 27.7 C84.4 30.3 88.1 33.4 91.6 39.7 C93.8 45.7 94 50.5 92.6 56.7 C86.9 66.9 80.6 71.9 69.6 75.7 C55.3 78.6 45.2 76 32.8 68.9 C24.5 62.5 21.6 55.7 18.7 46 C17.6 42.7 17.6 42.7 15.6 39.7 C10 42.5 9.8 45.6 7.7 51.4 C4.4 60.4 1.7 66.7 -7.1 70.9 C-19 76.4 -29.8 79.3 -42.6 74.9 C-55.9 66 -63.6 54.7 -67.9 39.3 C-69.3 26.2 -67.7 15.7 -60.4 4.7 C-42.3 -16.1 -20.9 -14.3 0 0 Z M-39.4 12.7 C-44.8 21.8 -45.1 30.3 -44.4 40.7 C-42.5 47.1 -40.6 51.5 -35.4 55.7 C-32 57.4 -29.1 57 -25.4 56.7 C-17.8 53.2 -12.7 45.5 -9.3 38.1 C-7.8 31.1 -8.5 26.5 -11.5 20 C-14.7 15.2 -18.1 11.3 -23.4 8.7 C-30 8.2 -34.1 8.6 -39.4 12.7 Z " fill="#05573f" transform="translate(915.375,590.3125)"/><path d="M0 0 C6.6 5.7 12 11.6 13.9 20.2 C14 24 14 24 12 28 C8.4 29.8 4.9 29.3 1 29 C-2.5 27.2 -4.5 25.6 -6.9 22.4 C-9.9 19 -12.5 18.1 -17 17 C-22.7 17.7 -27.2 18.6 -31 23 C-35 33.1 -36.1 44.9 -33 55.4 C-31.2 59.2 -29.5 61.7 -26 64 C-13.5 64.8 -13.5 64.8 -8 60 C-7.1 59.3 -6.2 58.6 -5.2 57.8 C-4.5 57.2 -3.8 56.6 -3 56 C0.8 54.1 4.9 54.8 9 55 C14 58 14 58 15 60 C15 67.2 13.3 69.3 8.8 74.6 C-0.3 82.6 -10 86 -22 86 C-31.6 84.8 -39.9 80.7 -46.4 73.6 C-56.2 61 -58.2 46.7 -57 31 C-55.4 21.6 -51.8 12.8 -45 6 C-31.1 -3.3 -15.6 -8 0 0 Z " fill="#05573f" transform="translate(1274,583)"/><path d="M0 0 C3.6 3.3 4.8 4.8 5.5 9.6 C5 13 5 13 2 18 C-1.5 19.8 -4.1 19.4 -8 19 C-10.3 18.1 -12.6 17.1 -14.9 16 C-20.5 13.5 -24.7 12.1 -31 13 C-32 14 -33 15 -34 16 C-33.7 17.6 -33.3 19.3 -33 21 C-24.8 25.8 -15.8 28.7 -6.8 31.9 C-0 34.8 3.1 37.2 6.4 43.8 C9.2 52.9 8.1 58.4 4 67 C-0.7 74.6 -8.9 77.6 -17.1 80.4 C-30.3 82.5 -42.8 80.3 -54 73 C-57.6 68.8 -58 66.4 -58.6 60.9 C-58 56 -58 56 -56 52.8 C-51.9 50.3 -49.7 51 -45 52 C-41.5 53.8 -41.5 53.8 -38.1 56.1 C-32.1 59.7 -28.1 61 -21 60 C-18 58 -18 58 -17 54 C-21.1 47.2 -25.3 46.1 -32.6 43.8 C-41.7 40.6 -52 35.6 -57 27 C-58.3 20.2 -58.3 14.6 -56 8 C-50.7 0.8 -44.5 -4.4 -36.1 -7.4 C-23 -9.4 -10.9 -7.5 0 0 Z " fill="#05573f" transform="translate(1356,587)"/><path d="M0 0 C5 3.9 7.2 6.5 8.1 12.8 C7.6 16.8 7.6 16.8 5.6 19.8 C1.2 22.6 -1.2 22.5 -6.4 21.8 C-9.6 20.3 -12.5 18.7 -15.6 17.1 C-19.4 15.3 -22.3 15 -26.4 15.8 C-27.8 17.1 -29.1 18.4 -30.4 19.8 C-29.4 24.8 -29.4 24.8 -26.8 26.8 C-23.1 28.5 -19.8 29.5 -15.9 30.6 C-7.5 32.9 2.3 35.6 7.9 42.7 C11.7 49.6 12 56.1 10.6 63.8 C7.8 71.7 4.3 76.3 -3.2 80.2 C-16.5 86.4 -28.5 85.5 -42.3 80.9 C-49.4 77.9 -51.5 75.2 -55.4 68.8 C-56.3 61.8 -56.3 61.8 -53.5 58.2 C-48.9 56 -46.6 56 -41.4 56.8 C-38.8 58 -36.1 59.4 -33.5 60.8 C-27.2 64.1 -22.7 65.9 -15.4 64.8 C-14.4 63.8 -13.5 62.8 -12.4 61.8 C-12.4 57.7 -12.6 55.6 -15.5 52.7 C-19.1 50.3 -22.4 49.4 -26.6 48.4 C-37.1 45.4 -44.8 41.8 -51.4 32.8 C-54.3 25.5 -54.4 18.4 -52.4 10.9 C-48.1 4 -42.9 -0.1 -35.4 -3.2 C-23.9 -5.6 -10.6 -5.4 0 0 Z " fill="#05573f" transform="translate(1460.4375,583.25)"/><path d="M0 0 C6.8 4.1 6.8 4.1 8 9 C8.1 11 8.1 13.1 8.2 15.1 C8.2 16.3 8.2 17.6 8.2 18.8 C8.2 20.2 8.2 21.5 8.2 22.9 C8.2 24.2 8.2 25.6 8.2 27 C8.2 29.9 8.2 32.8 8.2 35.7 C8.2 40.2 8.3 44.6 8.3 49 C8.3 51.8 8.3 54.7 8.3 57.5 C8.3 58.8 8.4 60.1 8.4 61.5 C8.3 70.8 7.9 78.1 1 85 C-3.6 86 -6.8 86.4 -11.4 84.9 C-14.6 82.5 -15.5 80.7 -17 77 C-17.3 73.2 -17.3 73.2 -17.2 69 C-17 62.1 -17.1 55.3 -17.3 48.4 C-17.3 46.6 -17.4 44.8 -17.4 42.9 C-17.5 39.2 -17.6 35.5 -17.7 31.8 C-17.8 30.1 -17.8 28.3 -17.9 26.4 C-17.9 24.8 -18 23.2 -18 21.6 C-18 14.3 -17.8 9.4 -14 3 C-9.2 0.3 -5.4 -0.6 0 0 Z " fill="#05573f" transform="translate(76,580)"/><path d="M0 0 C0.6 -0 0.6 -0 3.3 -0 C5.7 -0 8 -0 10.4 -0 C13.9 -0 17.5 -0.1 21 -0.1 C23.3 -0.1 25.6 -0.1 27.9 -0.1 C28.4 -0.1 28.4 -0.1 31.1 -0.2 C37.6 -0.1 42.7 1 48.8 3.2 C52.9 3 56.4 2.3 60.4 1.2 C68.1 -0.2 75.6 -0.1 83.3 -0.1 C84.9 -0.1 86.5 -0.1 88.1 -0.2 C88.8 -0.2 88.8 -0.2 92.6 -0.2 C94 -0.2 95.4 -0.2 96.8 -0.2 C101.3 0.2 104.7 1.3 108.8 3.2 C111.3 6.6 111.8 8.6 111.8 12.8 C110.8 16.2 110.8 16.2 107.9 18.6 C100.9 22.2 94.5 20.8 86.8 20.2 C81.7 20.2 78.4 21.1 73.8 23.2 C73.1 26 73.1 26 72.8 29.2 C74.8 32.2 74.8 32.2 77.8 33.2 C82.6 33.4 87.3 33.6 92.1 33.7 C96.6 34.2 99.1 34.8 102.8 37.2 C105.8 41.2 105.8 41.2 105.7 44.8 C104.8 48.2 104.8 48.2 100.8 51.2 C95.7 52.9 90.4 52.6 85.1 52.7 C80.7 53.2 77.6 54.2 73.8 56.2 C72.8 58.2 72.8 58.2 72.8 64.2 C76.6 68.1 78.8 68.2 84.2 68.3 C88.8 68.2 88.8 68.2 93.8 67.2 C100.4 66.7 104.4 67.2 109.8 71.2 C112 75.6 112.1 76.7 110.8 81.2 C103.5 88.5 96.3 87.5 86.4 87.5 C85.5 87.5 85.5 87.5 80.9 87.5 C79.1 87.5 77.3 87.5 75.4 87.6 C73.6 87.6 71.9 87.6 70.1 87.6 C69.3 87.6 69.3 87.6 65.3 87.6 C60.4 87.2 57.1 86.5 52.8 84.2 C48.2 77.9 48.2 71.7 48.4 64.2 C48.4 63.1 48.4 62 48.4 60.8 C48.5 57.2 48.5 53.6 48.6 50 C48.6 46.4 48.7 42.8 48.7 39.2 C48.7 37 48.7 34.7 48.8 32.5 C48.8 27.9 48.7 23.8 47.8 19.2 C42.1 18.9 37.7 19.9 32.4 21.6 C31 22.1 29.6 22.5 28.1 23 C24.8 24.2 24.8 24.2 23.8 25.2 C23.7 28.9 23.7 32.6 23.8 36.2 C23.8 38.5 23.8 40.8 23.8 43.1 C23.9 46.8 23.9 50.4 23.9 54 C24 57.5 24 61 24 64.5 C24 65 24 65 24.1 67.8 C24.1 74.8 23.5 79.4 18.5 84.5 C15.1 86.6 12.8 87.1 8.8 87.2 C4.1 85.5 2.8 84.3 -0.2 80.2 C-1.3 73.7 -1.2 67.5 -0.9 60.9 C-0.9 58.9 -0.8 57 -0.7 55 C-0.6 52 -0.5 48.9 -0.3 45.9 C-0.2 42.9 -0.1 40 0 37 C0.1 35.2 0.2 33.5 0.2 31.7 C-0.2 27.2 -0.2 27.2 -2.4 24.2 C-6.7 21.2 -10.9 20.7 -16 19.9 C-17.9 19.6 -19.9 19.2 -21.8 18.9 C-23.3 18.7 -24.7 18.4 -26.2 18.2 C-27.2 23 -27.3 27.5 -27.3 32.4 C-27.3 33.1 -27.3 33.1 -27.3 37.2 C-27.2 40.4 -27.2 43.7 -27.2 47 C-27 76.7 -27 76.7 -32.2 84.2 C-37.3 87.2 -38.6 87.8 -44.2 87.2 C-54.9 83.5 -59.5 71.7 -64.4 62.4 C-68 55.8 -70.8 51.7 -78.2 49.2 C-78.3 51.4 -78.3 53.6 -78.3 55.8 C-78.3 57.1 -78.3 58.3 -78.3 59.6 C-78.2 62.9 -77.8 65.9 -77.2 69.2 C-76.9 74.8 -77.1 78.5 -80.2 83.2 C-84.9 86.7 -86.6 86.8 -92.2 86.2 C-95.8 84.3 -97 82.6 -98.8 79 C-100.8 72.3 -100.8 65.9 -100.9 59 C-100.9 57.5 -101 56.1 -101 54.6 C-101.1 50.5 -101.2 46.3 -101.2 42.2 C-101.2 41.7 -101.2 41.7 -101.3 39 C-101.9 10.4 -101.9 10.4 -95.2 3.2 C-90.2 0.7 -87.7 1.2 -82.2 2.2 C-76 5.5 -72.6 10.3 -69.2 16.4 C-68.6 17.4 -68.1 18.3 -67.5 19.3 C-66.4 21.3 -65.2 23.3 -64.1 25.4 C-61.1 30.5 -59.4 33.1 -54.2 36.2 C-53.6 36 -53.6 36 -50.2 35.2 C-47.9 30.5 -49.4 22.8 -49.6 17.5 C-49.8 9.1 -49.8 9.1 -46.9 4.5 C-43.8 1.8 -42.3 1.1 -38.2 1.2 C-33.6 2.9 -32.3 4.2 -29.2 8.2 C-29.2 8.9 -29.2 9.5 -29.2 10.2 C-24.6 9 -23.5 7.5 -20.2 4.2 C-13.3 0.1 -7.8 0 0 0 Z " fill="#05573f" transform="translate(194.23046875,579.796875)"/><path d="M0 0 C6.1 4.2 8.4 7.7 10 15 C9.8 19.7 9.4 20.6 6 24 C0.6 25.1 -2.4 23.3 -6.9 20.6 C-11.8 17.6 -15.2 15.7 -21 16 C-28.7 18.6 -32.2 21.2 -35.7 28.4 C-38.4 37.8 -39.3 47 -35 56 C-31.4 60.7 -27.7 62.6 -22 64 C-18.2 63.7 -14.7 62.9 -11 62 C-10.4 54.7 -10.4 54.7 -13.2 51.4 C-14.1 50.6 -15 49.8 -16 49 C-18.9 46 -18.9 46 -21 43 C-20 38 -20 38 -16 35 C-11.9 34.6 -11.9 34.6 -7.1 34.6 C-6.3 34.6 -6.3 34.6 -2.4 34.6 C3.6 35.1 6.7 36.6 10.8 40.9 C14.9 46.7 14.6 53.2 14 60 C12.4 67.2 9.5 73.1 4 78 C-9.4 83.9 -23.1 84.8 -37 80 C-47.3 75.2 -54.4 67.3 -58.8 56.7 C-61.9 44.8 -61.5 30.5 -57 19 C-50.9 9.4 -43.7 1.5 -33 -3 C-21.9 -5.2 -10.1 -5.6 0 0 Z " fill="#05573f" transform="translate(371,584)"/><path d="M0 0 C0.8 -0 0.8 -0 4.6 -0.1 C17.1 -0.1 26.7 1.7 36.4 10.4 C41.8 17 43.6 21.8 43.4 30.4 C41.6 36.5 39.2 40.8 35.1 45.6 C32.6 48.6 31.5 50 30.6 53.9 C32.2 60.8 34.7 66.1 40.4 70.4 C44.1 70.6 44.1 70.6 47.4 70.4 C48.8 66.7 50.2 63 51.5 59.3 C68.5 11.4 68.5 11.4 79.4 1.4 C79.7 1 80 0.7 80.4 0.4 C86.9 0 89.7 -0 95.4 3.4 C99.1 9.7 101.7 16.6 104.4 23.4 C104.9 24.6 105.3 25.7 105.8 27 C109.4 36.3 112.3 45.7 114.9 55.4 C116.4 60.4 116.4 60.4 118.5 65.6 C120.7 71.3 121 75.4 120.4 81.4 C118.9 84.5 118.9 84.5 116.4 86.4 C112 87.5 109.4 87.7 105.1 86.2 C100.9 83.4 98.8 80.2 96.5 75.7 C94.4 72.4 94.4 72.4 91.7 70.9 C83.8 69.6 78.1 69.9 71.4 74.4 C68.7 78.3 68.7 78.3 66.4 82.4 C62.2 87 62.2 87 59.4 88.4 C55.4 88.5 51.5 88.6 47.6 87.9 C43.8 87.3 40.3 87.4 36.4 87.6 C26 87.6 26 87.6 21.4 83.4 C17.1 77.2 14.2 71 11.6 64 C10.4 61.4 10.4 61.4 6.4 57.4 C4.7 57.4 3.1 57.4 1.4 57.4 C-3.9 62.6 -2.8 68.3 -3 75.4 C-3.8 80.1 -5.2 82.1 -8.6 85.4 C-12.1 86.4 -12.1 86.4 -15.6 86.4 C-20.8 83.3 -21.7 82.7 -23.6 77.4 C-24.6 69.1 -24.5 60.7 -24.6 52.4 C-24.7 50.6 -24.7 48.7 -24.7 46.9 C-24.8 41.8 -24.8 36.8 -24.9 31.7 C-24.9 29.7 -24.9 27.6 -24.9 25.6 C-24.9 22.6 -24.9 19.7 -25 16.8 C-25 15.1 -25 13.4 -25 11.7 C-24.6 7.4 -24.6 7.4 -21.6 2.4 C-14.4 -0.5 -7.7 0 0 0 Z M-2.6 24.4 C-4.2 27.5 -4 29.9 -3.6 33.4 C-1.8 36.3 -1.8 36.3 1.4 38.4 C7.1 39.1 10.1 39.2 14.9 36 C18.8 31.8 18.4 31.7 18.4 25.4 C15.4 21.4 15.4 21.4 12.4 20.4 C1.6 19.7 1.6 19.7 -2.6 24.4 Z M77.4 40.4 C76.3 43.9 76.3 43.9 76.4 47.4 C79.4 50.4 79.4 50.4 82.9 50.8 C84 50.7 85.2 50.5 86.4 50.4 C89.4 46.4 89.4 46.4 89.2 42.8 C88.4 39.4 88.4 39.4 85.4 36.4 C81.9 36.4 80 38.2 77.4 40.4 Z " fill="#05573f" transform="translate(418.625,579.625)"/><path d="M0 0 C3.1 -0 6.3 -0 9.4 -0.1 C19.6 -0.1 28.1 0.1 37.4 4.4 C41.8 4.3 45.4 3.7 49.6 2.4 C57 0.4 64.8 0.6 72.4 0.4 C73.7 0.3 75.1 0.3 76.4 0.2 C83.6 0 89.7 0.5 96.4 3.4 C100 6.8 101.2 8.6 102.4 13.4 C99.4 18.4 98.7 19.5 93.4 21.4 C89.1 21.7 85.8 21.2 81.4 20.4 C70.4 19.6 70.4 19.6 65.4 23.4 C65.4 25.4 65.4 27.3 65.4 29.4 C68.4 32.4 68.4 32.4 73.4 32.5 C77.3 32.3 81.3 32.2 85.2 32 C90.4 32.4 90.4 32.4 93.6 34.8 C96.7 39.1 96.4 39.3 96.4 45.4 C94.3 47.9 92.4 49.9 89.4 51.4 C84.9 51.7 80.3 51.8 75.8 52 C71.2 52.4 67.8 53 64.4 56.4 C64.1 59.8 64.1 59.8 64.4 63.4 C67.4 66.4 67.4 66.4 70.4 67.4 C72.4 67.3 74.5 67.1 76.5 66.9 C93.8 65.5 93.8 65.5 101.4 71.4 C101.8 71.9 101.8 71.9 103.4 74.4 C102.3 79.9 101.5 80.9 97.4 84.4 C89.3 89.5 79.2 87.8 69.9 87.8 C67.9 87.8 66 87.8 63.9 87.9 C62 87.9 60.2 87.9 58.2 87.9 C56.5 87.9 54.7 87.9 53 87.9 C48.1 87.3 46 86.7 42.4 83.4 C39.4 77.9 40.3 71.7 40.5 65.7 C40.5 64.6 40.6 63.4 40.6 62.3 C40.7 57.5 40.9 52.7 41 47.9 C41.1 44.3 41.2 40.8 41.3 37.3 C41.3 36.8 41.3 36.8 41.4 34.1 C41.6 28.1 41.2 23 39.4 17.4 C34.5 18 30 19 25.2 20.4 C21.6 21.4 18.1 22.5 14.4 23.4 C13.4 28.7 13.7 33 14.4 38.4 C14.8 44.4 14.9 50.4 15.1 56.4 C15.2 58.1 15.2 59.7 15.3 61.3 C15.3 62.9 15.4 64.5 15.4 66.1 C15.5 66.8 15.5 66.8 15.6 70.4 C15.3 77.3 14.4 80.4 9.4 85.4 C5.8 86.6 3.2 86.6 -0.6 86.4 C-6.1 83.1 -6.8 82.3 -8.6 76.4 C-8.8 72.5 -8.9 68.7 -8.8 64.9 C-8.8 64.3 -8.8 64.3 -8.8 61.5 C-8.7 58.1 -8.7 54.6 -8.6 51.1 C-8.6 47.6 -8.5 44.1 -8.5 40.7 C-8.5 38.5 -8.5 36.3 -8.4 34.2 C-8.4 26.7 -8.4 26.7 -10.6 23.4 C-13.6 22.7 -16.6 21.9 -19.6 21.2 C-23.7 20.1 -25.9 18.7 -28.6 15.4 C-29.6 10.8 -29.6 10.8 -29.6 6.4 C-22.9 -2.6 -10.2 -0 0 0 Z " fill="#05573f" transform="translate(564.5771484375,579.62939453125)"/><path d="M0 0 C8.3 7.8 11.6 17.6 12.2 28.8 C12.4 42.5 10.6 53 2 64 C-10.8 77.1 -28.9 77.3 -46.1 77.6 C-51.7 76.9 -53.4 76.2 -57 72 C-60.6 64.5 -61.6 58.1 -61.5 49.9 C-61.5 49.3 -61.5 49.3 -61.5 46.5 C-61.5 44.1 -61.5 41.7 -61.5 39.3 C-61.4 35.7 -61.4 32.1 -61.5 28.5 C-61.5 26.2 -61.4 23.8 -61.4 21.5 C-61.4 20.5 -61.4 19.4 -61.4 18.3 C-61.3 8.7 -61 -1 -54 -8 C-38.3 -15.9 -13.4 -9.4 0 0 Z M-37 15 C-39.3 19.6 -38.2 26.1 -38.2 31.2 C-38.3 32.5 -38.3 33.8 -38.3 35.2 C-38.4 47.6 -38.4 47.6 -35 53 C-30.5 56.3 -29.4 56.6 -24 56 C-18.4 53.3 -16 49.4 -13 44 C-10.5 36.6 -10.8 27.4 -14.1 20.4 C-16.9 16.2 -18.7 13.5 -23 11 C-29.1 10.2 -32.7 10.4 -37 15 Z " fill="#05573f" transform="translate(736,590)"/><path d="M0 0 C0.8 -0 0.8 -0 4.9 -0.1 C12.4 0.5 17.6 2.7 23 7.9 C23.8 8.7 24.7 9.4 25.5 10.3 C26.9 11.6 28.3 13 29.6 14.3 C29.6 20.3 29.6 20.3 27.6 24.3 C23.8 26.9 22.2 26.8 17.6 26.3 C14.3 24.6 11 23 7.6 21.3 C2.8 20.3 2.8 20.3 -1.4 20.3 C-2.7 21.3 -4 22.3 -5.4 23.3 C-5.2 26.1 -5.2 26.1 -4.4 29.3 C0.1 32 3.9 33.5 8.8 35.2 C28.9 42.2 28.9 42.2 34.4 52.8 C36.7 59.6 35.7 64.9 33.1 71.6 C29 79.3 21.6 83.4 13.6 86.3 C2.4 89.4 -7.5 89.1 -18.1 84.1 C-23.1 80.9 -26.5 78 -28.4 72.3 C-28.7 67.9 -28.9 65.2 -26.6 61.4 C-24.4 59.3 -24.4 59.3 -20.4 58.3 C-14 60.1 -9.5 63.2 -4.4 67.3 C-1 69 2 68.6 5.6 68.3 C6.9 67 8.3 65.7 9.6 64.3 C8.6 59.3 8.6 59.3 6.6 57.2 C2.8 54.8 -1 53.4 -5.2 51.9 C-14.5 48.4 -21.4 44.5 -27.4 36.3 C-29.9 28.9 -29 21.1 -26.4 13.9 C-19.3 3.1 -12.5 0 0 0 Z " fill="#05573f" transform="translate(1077.375,579.6875)"/><path d="M0 0 C0.6 -0 0.6 -0 3.4 -0 C5.7 -0 8.1 -0 10.4 -0 C14 -0 17.6 -0.1 21.2 -0.1 C23.5 -0.1 25.8 -0.1 28.1 -0.1 C28.6 -0.1 28.6 -0.1 31.3 -0.2 C37.1 -0.1 41.7 0.3 46.8 3.2 C48.8 6.2 48.8 6.2 48.8 10.1 C47.8 14.2 47.8 14.2 45.5 17 C41.1 19.6 36.8 20.9 31.7 22.1 C28.8 23.2 28.8 23.2 25.8 27.2 C25.6 31 25.5 34.6 25.6 38.3 C25.7 40.6 25.7 42.8 25.7 45 C25.8 48.6 25.9 52.1 25.9 55.6 C26 59 26 62.4 26.1 65.8 C26.1 66.9 26.1 67.9 26.2 69 C26.2 75 25.9 78.8 21.8 83.2 C16.8 86.2 16.8 86.2 10.8 86.2 C6.2 83.1 4.9 81.5 2.8 76.2 C2.5 73.1 2.5 73.1 2.4 69.6 C2.3 68.3 2.3 67 2.3 65.7 C2.2 64.3 2.2 62.9 2.2 61.5 C2.1 60.1 2.1 58.7 2.1 57.3 C1.8 48.3 1.8 39.3 2.1 30.3 C1.8 27.2 1.8 27.2 -1.2 24.2 C-3.1 23.3 -5.1 22.6 -7 21.8 C-11.8 19.9 -15.6 18.1 -19.2 14.2 C-20.2 9.2 -20.2 9.2 -18.2 4.2 C-12.2 -0.3 -7.3 0 0 0 Z " fill="#05573f" transform="translate(1132.203125,579.796875)"/><path d="M0 0 C2.8 4.2 2.4 7.1 2 12 C-2 16 -2 16 -4 17 C-9.5 17 -15 16.9 -20.5 16.8 C-21.1 16.8 -21.1 16.8 -24 16.7 C-25 16.7 -26.1 16.7 -27.2 16.7 C-30 17 -30 17 -34 20 C-33.7 22.3 -33.3 24.6 -33 27 C-28.6 29.2 -26.2 29.3 -21.3 29.4 C-14.7 29.7 -9.8 30.6 -4 34 C-1 38 -1 38 -1.3 41.8 C-1.4 42.3 -1.4 42.3 -2 45 C-8.4 49.2 -15.5 48.5 -22.9 48.5 C-30.7 48.7 -30.7 48.7 -34 52 C-34.4 55.9 -34.4 55.9 -34 60 C-30 64 -30 64 -27 65 C-21.5 65 -16 64.9 -10.4 64.7 C-7.3 64.6 -4.1 64.8 -1 65 C3 69 3 69 4 74 C2.7 77.7 1.7 79.5 -1.5 81.7 C-9.1 84.6 -17.9 83.5 -26 83.4 C-27.9 83.5 -29.9 83.5 -31.8 83.5 C-33.7 83.5 -35.5 83.5 -37.4 83.5 C-39.1 83.5 -40.8 83.5 -42.6 83.5 C-47.4 83 -49.5 82.3 -53 79 C-55.5 74.2 -56.4 70.4 -56.4 65 C-56.4 63.7 -56.4 62.4 -56.4 61 C-56.4 59.5 -56.4 58.1 -56.4 56.6 C-56.4 55.1 -56.4 53.6 -56.4 52.1 C-56.4 49 -56.4 45.8 -56.4 42.7 C-56.4 37.9 -56.4 33.1 -56.4 28.3 C-56.4 25.2 -56.4 22.2 -56.4 19.1 C-56.4 17.7 -56.4 16.2 -56.4 14.8 C-56.4 13.4 -56.4 12.1 -56.4 10.7 C-56.4 9.5 -56.4 8.3 -56.4 7.1 C-56 4 -56 4 -53 -1 C-39.6 -6.7 -13.1 -6.7 0 0 Z " fill="#05573f" transform="translate(1537,583)"/><path d="M0 0 C6.3 3.8 8.1 7.5 9.9 14.3 C10.3 15.5 10.6 16.8 11 18 C12.4 23.5 13.7 29 15 34.5 C16 38 16 38 19 43 C19.7 42.8 19.7 42.8 23 42 C24.5 38.7 25.8 35.4 27 32 C28 29.4 29 26.7 30 24.1 C31.4 20.3 32.8 16.5 34.1 12.7 C35.4 8.5 36.6 5.4 39.8 2.3 C43.9 0.7 46.6 0.4 51 1 C54 2.8 54 2.8 56 6 C56.6 14.1 55.4 19.8 52.2 27.2 C49.3 34.7 46.8 41.9 44.9 49.6 C43.7 54 42 58 40.2 62.1 C38.9 65.1 38 68.2 37.1 71.3 C35.4 76.6 33.1 80.1 29 84 C24.6 86.2 22.8 86.5 18 86 C12.6 83.6 9.4 80.8 6 76 C4.5 71.7 4.5 71.7 3.2 66.8 C0.9 58.1 -1.7 49.6 -4.6 41.1 C-5 40 -5.4 38.8 -5.8 37.7 C-7.6 32.3 -9.6 27.7 -13 23 C-14.7 15.3 -15.1 8.8 -11 2 C-7.1 -0.6 -4.7 -0.4 0 0 Z " fill="#05573f" transform="translate(1634,580)"/><path d="M0 0 C7.4 5.8 12.7 10.4 14 20 C13.1 23.9 13.1 23.9 11 27 C7.2 28.8 4.7 29.1 0.6 28.7 C-4.7 26.2 -7.3 22.4 -11 18 C-14.7 16.2 -18 16.7 -22 17 C-27.5 19.5 -29.6 21.2 -32.4 26.6 C-35.7 35.9 -35.5 43.4 -33 53 C-30.9 56.5 -30.9 56.5 -29 59 C-29 59.7 -29 60.3 -29 61 C-27.3 61.7 -25.7 62.3 -24 63 C-23.7 63.2 -23.7 63.2 -22 64 C-14.1 64 -10.4 60.7 -4.1 56.2 C1 53.5 4.3 53.3 10 54 C14.9 58.9 14.9 58.9 15.3 63.2 C14.9 68.6 12.7 71.5 8.7 75 C4.2 78.3 -0.8 80 -6 82 C-7.5 82.6 -9 83.2 -10.6 83.8 C-20.8 86.6 -27.8 84.9 -36.8 80 C-45.7 74.4 -52.2 65.6 -55.4 55.7 C-57.6 39.2 -57.7 25.8 -47.4 11.9 C-36.3 -1.5 -16.3 -9.2 0 0 Z " fill="#05573f" transform="translate(1785,583)"/><path d="M0 0 C1.8 -0 3.6 -0 5.4 -0.1 C6.3 -0.1 6.3 -0.1 10.6 -0.1 C12.2 -0.1 13.8 -0.1 15.4 -0.1 C20.6 0.3 24 1.6 27.6 5.2 C28.4 14.3 28.4 14.3 25.7 17.6 C21.2 20 17.4 19.5 12.2 19.3 C5.5 19 0.7 19 -5.4 22.2 C-5.7 23.9 -6 25.5 -6.4 27.2 C-1.7 32 3.2 32.3 9.7 32.7 C17.5 33.4 20.1 34.8 25.6 40.2 C26.1 43.8 26.1 43.8 25.6 47.2 C19.5 53.4 9.8 51.7 1.6 52 C-3.4 52.2 -3.4 52.2 -6.4 53.2 C-6.6 57 -6.6 57 -6.4 61.2 C-1.1 66.5 0.4 66.4 7.6 66.7 C25 67.7 25 67.7 30.6 73.2 C31.2 76.7 31.2 76.7 30.6 80.2 C28.5 82.9 26.7 84.7 23.6 86.2 C16.7 86.5 9.8 86.5 2.9 86.5 C1 86.5 -0.9 86.5 -2.9 86.6 C-4.8 86.6 -6.7 86.6 -8.6 86.6 C-10.3 86.6 -12 86.6 -13.8 86.6 C-18.4 86.2 -21.3 85.5 -25.4 83.2 C-29.5 77.7 -29.5 74.6 -29.5 67.8 C-29.5 66 -29.5 64.3 -29.5 62.5 C-29.5 53.1 -29.4 43.7 -29.4 34.2 C-29.4 32.7 -29.4 31.2 -29.4 29.6 C-29.3 25.7 -29.3 21.8 -29.2 17.9 C-29.2 16.8 -29.2 15.7 -29.2 14.5 C-29 9.9 -28.8 6.9 -26.1 3.1 C-18.9 -1.8 -8.4 0 0 0 Z " fill="#05573f" transform="translate(1840.375,579.75)"/><path d="M0 0 C9.5 6 9.5 6 11 9 C11.5 13.6 11.6 16.1 9 20 C4.9 22.8 2.9 22.8 -2 22 C-3.8 21.1 -5.6 20 -7.4 19 C-12.7 15.8 -16.7 15.3 -23 16 C-24 16.7 -25 17.3 -26 18 C-26 24 -26 24 -24.1 26.2 C-20.1 28.5 -16.2 29.7 -11.8 30.9 C8 37 8 37 12 44 C15.1 51.8 16 56.8 13.5 64.9 C8.9 74.3 2.5 78.9 -7 83 C-19.7 85.5 -29.6 83.8 -40.9 77.1 C-44.7 74.2 -47.5 72.1 -50 68 C-50.6 63.9 -50.6 63.9 -50 60 C-46 56 -46 56 -42.3 55.5 C-35.6 56.3 -30.4 59.3 -24.4 62.3 C-19.6 64.2 -17 64.3 -12 63 C-9 60 -9 60 -8.9 57.1 C-10.4 52.8 -11.9 52 -16 50 C-18.1 49.3 -20.2 48.7 -22.3 48.1 C-33.2 44.9 -43.5 39.3 -49.1 29.1 C-50.7 21.9 -50 16.9 -46.5 10.4 C-34.6 -4.5 -17.7 -9.6 0 0 Z " fill="#05573f" transform="translate(1929,584)"/><path d="M0 0 C4.6 2 5.7 3.4 7.7 8 C9.1 13.4 9.3 17.8 9.2 23.3 C9.2 25.3 9.2 27.2 9.2 29.2 C9.1 31.2 9.1 33.2 9.1 35.2 C9 39.2 9 43.2 8.9 47.2 C8.9 49 8.9 50.7 8.8 52.5 C9 57 9 57 11 62 C15.1 64.7 17.7 64.1 22.5 63.9 C30.4 63.8 35.9 64.5 43 68 C47 72 47 72 47.4 75.4 C46.9 79.9 45.2 82.8 42 86 C36.6 87.4 31.3 86.8 25.8 86.6 C16.9 86.2 8.1 85.9 -0.8 86.3 C-4.6 85.9 -6.8 85.1 -10 83 C-13.4 78.7 -14.5 75.8 -14.6 70.4 C-14.6 69.7 -14.6 69.7 -14.7 66.4 C-14.7 65 -14.7 63.7 -14.7 62.2 C-14.7 60.8 -14.7 59.3 -14.7 57.9 C-14.8 54.8 -14.8 51.8 -14.8 48.7 C-14.9 44.1 -14.9 39.4 -15 34.8 C-15.1 31.8 -15.1 28.9 -15.1 25.9 C-15.1 24.5 -15.2 23.1 -15.2 21.7 C-15.2 21.1 -15.2 21.1 -15.2 17.8 C-15.2 16.6 -15.2 15.5 -15.2 14.3 C-14.9 9.4 -14.2 5.3 -10.9 1.6 C-7 -0.6 -4.4 -0.5 0 0 Z " fill="#05573f" transform="translate(802,581)"/><path d="M0 0 C3.8 5.1 4.1 8.5 4.2 14.6 C4.2 15.3 4.2 15.3 4.2 18.7 C4.3 24.8 4.3 30.9 4.4 37 C4.4 40.3 4.4 43.5 4.4 46.7 C4.5 51.4 4.5 56 4.5 60.7 C4.5 62.1 4.6 63.6 4.6 65.1 C4.6 75 4.6 75 1.7 79.9 C-1.9 82.7 -4.4 83.1 -9 83 C-14 80 -14 80 -15.3 77.3 C-16.1 73.7 -16.3 70.5 -16.3 66.9 C-16.3 65.5 -16.3 64 -16.3 62.6 C-16.3 61.1 -16.3 59.6 -16.3 58 C-16.3 56.5 -16.3 54.9 -16.4 53.3 C-16.4 50 -16.4 46.7 -16.4 43.4 C-16.4 38.4 -16.4 33.3 -16.4 28.3 C-16.5 25.1 -16.5 21.9 -16.5 18.7 C-16.5 17.2 -16.5 15.7 -16.5 14.1 C-16.5 12.7 -16.5 11.3 -16.5 9.9 C-16.5 8.6 -16.5 7.4 -16.5 6.1 C-16 3 -16 3 -12 -1 C-7.2 -2.2 -4.7 -1.6 0 0 Z " fill="#05573f" transform="translate(1034,582)"/><path d="M0 0 C9.9 9.9 7 28 7.1 41.2 C7.1 44.1 7.1 47.1 7 50 C7 51.1 7 52.2 7 53.3 C6.9 56.9 6.8 60.5 6.8 64.2 C6.7 65.4 6.7 66.5 6.7 67.7 C6.5 73.9 6.4 78.4 2 83 C-2 85 -2 85 -8 85 C-11.7 82.6 -13.6 81 -15.2 76.9 C-16.1 72.5 -16.2 68.6 -16.2 64.1 C-16.2 62.3 -16.2 60.6 -16.2 58.8 C-16.2 57 -16.2 55.1 -16.2 53.2 C-16.2 51.4 -16.2 49.5 -16.2 47.6 C-16.1 43.8 -16.1 40 -16.1 36.3 C-16 33 -16 29.7 -16 26.5 C-16 22.7 -15.9 18.9 -15.9 15.2 C-15.9 14.1 -15.9 13 -15.9 11.9 C-15.8 7.1 -15.5 4.5 -12.2 0.8 C-7.7 -1.7 -5 -1.2 0 0 Z " fill="#05573f" transform="translate(1202,582)"/><path d="M0 0 C10.1 -0.2 18.2 1 26.4 7.1 C32.4 13.2 35.2 19.7 35.4 28.1 C33.9 35.1 31.1 40.9 27.5 47.1 C25.4 52.9 27.1 57.3 29.5 62.8 C31.2 66.1 32.9 69.3 34.6 72.6 C36.5 77.3 37 79.4 35.4 84.1 C31.4 87.1 31.4 87.1 25.4 87.1 C16 82.3 11.4 73.6 7.3 64.3 C5.1 60.6 3.3 59.1 -0.6 57.1 C-2.2 57.1 -3.9 57.1 -5.6 57.1 C-8.4 61.9 -8.8 65.2 -8.6 70.7 C-8.3 76.5 -8.4 77.8 -11.6 83.1 C-15.6 86.1 -15.6 86.1 -21.6 86.1 C-25.9 83.8 -27.3 82.6 -29.6 78.1 C-29.8 75.2 -29.8 75.2 -29.8 71.8 C-29.8 70.6 -29.8 69.3 -29.8 68 C-29.8 66.6 -29.8 65.2 -29.8 63.8 C-29.8 62.4 -29.8 61 -29.8 59.5 C-29.8 56.5 -29.8 53.5 -29.8 50.5 C-29.8 46 -29.8 41.4 -29.8 36.8 C-29.8 33.9 -29.8 31 -29.8 28.1 C-29.8 26.7 -29.8 25.4 -29.8 24 C-29.8 10.5 -29.8 10.5 -27.6 4.1 C-22.1 0.9 -19.7 0.7 -13.5 0.4 C-11.8 0.4 -10.1 0.3 -8.4 0.2 C-5.6 0.2 -2.8 0.1 0 0 Z M-7.6 22.1 C-10.6 27.1 -10.6 27.1 -10.5 30.7 C-9.6 34.1 -9.6 34.1 -5.6 38.1 C-0.7 39.6 2.8 39.1 7.4 37.1 C11.3 33.6 13.4 31.7 13.6 26.4 C12.4 23.1 12.4 23.1 7.4 20.1 C-1.6 18.5 -1.6 18.5 -7.6 22.1 Z " fill="#05573f" transform="translate(1579.5625,579.875)"/><path d="M0 0 C3.4 2.6 4.8 4.1 5.6 8.3 C5.6 9.6 5.6 10.8 5.6 12.1 C5.6 13.5 5.6 14.9 5.6 16.4 C5.6 17.9 5.6 19.5 5.6 21.1 C5.6 22.6 5.6 24.2 5.6 25.8 C5.6 29.2 5.6 32.5 5.5 35.9 C5.5 41 5.5 46.1 5.5 51.2 C5.5 54.5 5.5 57.7 5.5 60.9 C5.5 62.5 5.5 64 5.5 65.6 C5.5 66.3 5.5 66.3 5.4 69.9 C5.4 71.2 5.4 72.4 5.4 73.7 C5 77 5 77 2 82 C-2 84.6 -4.3 84.4 -9 84 C-12.9 82 -13.9 80.3 -15.6 76.3 C-17.5 69.2 -17.4 62.6 -17.2 55.2 C-17.2 53.8 -17.2 52.3 -17.2 50.7 C-17.2 46.2 -17.1 41.6 -17 37 C-17 35.6 -17 34.1 -16.9 32.7 C-16.9 28.7 -16.8 24.7 -16.7 20.7 C-16.7 19.5 -16.6 18.3 -16.6 17 C-16.4 11.2 -16.1 8.1 -13 3 C-8.1 -0.7 -6 -0.7 0 0 Z " fill="#05573f" transform="translate(1715,582)"/></svg>
+      <div class="brand-tx"><h1>Forklift &amp; Kalmar Monitoring</h1><p>Fleet Equipment Monitoring System</p></div>
+    </div>
+    <svg class="art" viewBox="0 0 720 140" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g stroke="#bcd8d0" stroke-width="4" fill="none" stroke-linejoin="round"><path d="M40 132 62 34h66l22 98M52 78h86M62 34l76 44M128 34 52 78M10 34h230M95 34V8L10 34M95 8l145 26M196 34v34"/></g><rect x="182" y="68" width="28" height="12" fill="#bcd8d0"/><rect x="560" y="108" width="74" height="24" rx="1.5" fill="#0b7a5b"/><path d="M567 112V128" stroke="#096a4f" stroke-width="2"/><path d="M574 112V128" stroke="#096a4f" stroke-width="2"/><path d="M581 112V128" stroke="#096a4f" stroke-width="2"/><path d="M588 112V128" stroke="#096a4f" stroke-width="2"/><path d="M595 112V128" stroke="#096a4f" stroke-width="2"/><path d="M602 112V128" stroke="#096a4f" stroke-width="2"/><path d="M609 112V128" stroke="#096a4f" stroke-width="2"/><path d="M616 112V128" stroke="#096a4f" stroke-width="2"/><path d="M623 112V128" stroke="#096a4f" stroke-width="2"/><path d="M630 112V128" stroke="#096a4f" stroke-width="2"/><rect x="638" y="108" width="74" height="24" rx="1.5" fill="#9db8b1"/><path d="M645 112V128" stroke="#89a59e" stroke-width="2"/><path d="M652 112V128" stroke="#89a59e" stroke-width="2"/><path d="M659 112V128" stroke="#89a59e" stroke-width="2"/><path d="M666 112V128" stroke="#89a59e" stroke-width="2"/><path d="M673 112V128" stroke="#89a59e" stroke-width="2"/><path d="M680 112V128" stroke="#89a59e" stroke-width="2"/><path d="M687 112V128" stroke="#89a59e" stroke-width="2"/><path d="M694 112V128" stroke="#89a59e" stroke-width="2"/><path d="M701 112V128" stroke="#89a59e" stroke-width="2"/><path d="M708 112V128" stroke="#89a59e" stroke-width="2"/><rect x="560" y="83" width="74" height="24" rx="1.5" fill="#e8892b"/><path d="M567 87V103" stroke="#d1771d" stroke-width="2"/><path d="M574 87V103" stroke="#d1771d" stroke-width="2"/><path d="M581 87V103" stroke="#d1771d" stroke-width="2"/><path d="M588 87V103" stroke="#d1771d" stroke-width="2"/><path d="M595 87V103" stroke="#d1771d" stroke-width="2"/><path d="M602 87V103" stroke="#d1771d" stroke-width="2"/><path d="M609 87V103" stroke="#d1771d" stroke-width="2"/><path d="M616 87V103" stroke="#d1771d" stroke-width="2"/><path d="M623 87V103" stroke="#d1771d" stroke-width="2"/><path d="M630 87V103" stroke="#d1771d" stroke-width="2"/><rect x="638" y="83" width="74" height="24" rx="1.5" fill="#14564a"/><path d="M645 87V103" stroke="#0f473d" stroke-width="2"/><path d="M652 87V103" stroke="#0f473d" stroke-width="2"/><path d="M659 87V103" stroke="#0f473d" stroke-width="2"/><path d="M666 87V103" stroke="#0f473d" stroke-width="2"/><path d="M673 87V103" stroke="#0f473d" stroke-width="2"/><path d="M680 87V103" stroke="#0f473d" stroke-width="2"/><path d="M687 87V103" stroke="#0f473d" stroke-width="2"/><path d="M694 87V103" stroke="#0f473d" stroke-width="2"/><path d="M701 87V103" stroke="#0f473d" stroke-width="2"/><path d="M708 87V103" stroke="#0f473d" stroke-width="2"/><rect x="638" y="58" width="74" height="24" rx="1.5" fill="#0b7a5b"/><path d="M645 62V78" stroke="#096a4f" stroke-width="2"/><path d="M652 62V78" stroke="#096a4f" stroke-width="2"/><path d="M659 62V78" stroke="#096a4f" stroke-width="2"/><path d="M666 62V78" stroke="#096a4f" stroke-width="2"/><path d="M673 62V78" stroke="#096a4f" stroke-width="2"/><path d="M680 62V78" stroke="#096a4f" stroke-width="2"/><path d="M687 62V78" stroke="#096a4f" stroke-width="2"/><path d="M694 62V78" stroke="#096a4f" stroke-width="2"/><path d="M701 62V78" stroke="#096a4f" stroke-width="2"/><path d="M708 62V78" stroke="#096a4f" stroke-width="2"/><rect x="66" y="108" width="74" height="24" rx="1.5" fill="#9db8b1"/><path d="M73 112V128" stroke="#89a59e" stroke-width="2"/><path d="M80 112V128" stroke="#89a59e" stroke-width="2"/><path d="M87 112V128" stroke="#89a59e" stroke-width="2"/><path d="M94 112V128" stroke="#89a59e" stroke-width="2"/><path d="M101 112V128" stroke="#89a59e" stroke-width="2"/><path d="M108 112V128" stroke="#89a59e" stroke-width="2"/><path d="M115 112V128" stroke="#89a59e" stroke-width="2"/><path d="M122 112V128" stroke="#89a59e" stroke-width="2"/><path d="M129 112V128" stroke="#89a59e" stroke-width="2"/><path d="M136 112V128" stroke="#89a59e" stroke-width="2"/><rect x="140" y="108" width="74" height="24" rx="1.5" fill="#14564a"/><path d="M147 112V128" stroke="#0f473d" stroke-width="2"/><path d="M154 112V128" stroke="#0f473d" stroke-width="2"/><path d="M161 112V128" stroke="#0f473d" stroke-width="2"/><path d="M168 112V128" stroke="#0f473d" stroke-width="2"/><path d="M175 112V128" stroke="#0f473d" stroke-width="2"/><path d="M182 112V128" stroke="#0f473d" stroke-width="2"/><path d="M189 112V128" stroke="#0f473d" stroke-width="2"/><path d="M196 112V128" stroke="#0f473d" stroke-width="2"/><path d="M203 112V128" stroke="#0f473d" stroke-width="2"/><path d="M210 112V128" stroke="#0f473d" stroke-width="2"/><rect x="66" y="83" width="74" height="24" rx="1.5" fill="#0b7a5b"/><path d="M73 87V103" stroke="#096a4f" stroke-width="2"/><path d="M80 87V103" stroke="#096a4f" stroke-width="2"/><path d="M87 87V103" stroke="#096a4f" stroke-width="2"/><path d="M94 87V103" stroke="#096a4f" stroke-width="2"/><path d="M101 87V103" stroke="#096a4f" stroke-width="2"/><path d="M108 87V103" stroke="#096a4f" stroke-width="2"/><path d="M115 87V103" stroke="#096a4f" stroke-width="2"/><path d="M122 87V103" stroke="#096a4f" stroke-width="2"/><path d="M129 87V103" stroke="#096a4f" stroke-width="2"/><path d="M136 87V103" stroke="#096a4f" stroke-width="2"/><g><path d="M512 100 405 30l8-12 111 72z" fill="#0b6b52"/><path d="M470 100 452 64l9-4 21 40z" fill="#9db8b1"/><path d="M408 20h-22v22h10V31h16z" fill="#17302c"/><path d="M354 42h66v7h-66z" fill="#17302c"/><rect x="346" y="49" width="82" height="28" rx="1.5" fill="#c9463a"/><path d="M353 53V73" stroke="#b13a30" stroke-width="2"/><path d="M360 53V73" stroke="#b13a30" stroke-width="2"/><path d="M367 53V73" stroke="#b13a30" stroke-width="2"/><path d="M374 53V73" stroke="#b13a30" stroke-width="2"/><path d="M381 53V73" stroke="#b13a30" stroke-width="2"/><path d="M388 53V73" stroke="#b13a30" stroke-width="2"/><path d="M395 53V73" stroke="#b13a30" stroke-width="2"/><path d="M402 53V73" stroke="#b13a30" stroke-width="2"/><path d="M409 53V73" stroke="#b13a30" stroke-width="2"/><path d="M416 53V73" stroke="#b13a30" stroke-width="2"/><path d="M423 53V73" stroke="#b13a30" stroke-width="2"/><path d="M420 116V101l16-4h24V82h30l9 15h42l8 8v11z" fill="#f29a2e"/><path d="M465 86h21l7 12h-28z" fill="#d9efea"/><circle cx="446" cy="119" r="13" fill="#17302c"/><circle cx="446" cy="119" r="5.98" fill="#cfdcd8"/><circle cx="446" cy="119" r="2.08" fill="#17302c"/><circle cx="523" cy="119" r="13" fill="#17302c"/><circle cx="523" cy="119" r="5.98" fill="#cfdcd8"/><circle cx="523" cy="119" r="2.08" fill="#17302c"/></g><g><path d="M262 40h6v87h-6zM251 40h5v87h-5z" fill="#17302c"/><path d="M262 122h-40v5h40z" fill="#17302c"/><rect x="222" y="117" width="36" height="5" fill="#a9772f"/><rect x="224" y="96" width="32" height="21" fill="#d8a45a"/><path d="M224 106h32M240 96v21" stroke="#b98738" stroke-width="2"/><path d="M278 98 285 58h38l10 40" fill="none" stroke="#17302c" stroke-width="5" stroke-linejoin="round"/><path d="M296 98V85h9l6 13z" fill="#17302c"/><path d="M268 121V98h58l8-6h14q8 2 8 12v17z" fill="#f29a2e"/><circle cx="285" cy="120" r="12" fill="#17302c"/><circle cx="285" cy="120" r="5.5200000000000005" fill="#cfdcd8"/><circle cx="285" cy="120" r="1.92" fill="#17302c"/><circle cx="335" cy="121" r="11" fill="#17302c"/><circle cx="335" cy="121" r="5.0600000000000005" fill="#cfdcd8"/><circle cx="335" cy="121" r="1.76" fill="#17302c"/></g><path d="M0 132.5h720" stroke="#0b6b52" stroke-width="2"/></svg>
+    <div class="hdr-right">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button type="button" id="installAppBtn" onclick="installPwaApp()" class="hidden" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#F28C28,#d97316);color:#fff;font-weight:800;font-size:clamp(12px,.95vw,15px);padding:.55em 1.05em;border-radius:10px;border:0;cursor:pointer;box-shadow:0 4px 12px rgba(242,140,40,.35);white-space:nowrap"><i class="fas fa-download"></i> Pasang</button>
+        <div class="badge-publik"><i class="fas fa-desktop"></i> Dashboard Publik</div>
+      </div>
+      <div class="datebox"><i class="fas fa-calendar-days"></i><span id="hdrDate">-</span></div>
+    </div>
+  </header>
+
+    <main id="pageDashboard" class="main">
+      <div class="kpi-grid">
+        <button type="button" class="kpi k-teal" onclick="openKpiDetail('unit')" title="Klik untuk melihat detail Total Unit"><span class="kpi-ic"><svg><use href="#ic-fork"/></svg></span><small>Total Unit</small><span class="v"><span id="kpiTotalUnit">0</span> <em>Unit</em></span></button>
+        <button type="button" class="kpi k-amber" onclick="openKpiDetail('maintenance')" title="Klik untuk melihat detail Maintenance"><span class="kpi-ic"><i class="fas fa-screwdriver-wrench"></i></span><small>Maintenance</small><span class="v"><span id="kpiMaintenance">0</span> <em>Unit</em></span></button>
+        <button type="button" class="kpi k-red" onclick="openKpiDetail('breakdown')" title="Klik untuk melihat detail Breakdown"><span class="kpi-ic"><i class="fas fa-triangle-exclamation"></i></span><small>Breakdown</small><span class="v"><span id="kpiBreakdown">0</span> <em>Unit</em></span></button>
+        <button type="button" class="kpi k-teal" onclick="openKpiDetail('hm')" title="Klik untuk melihat detail Total HM"><span class="kpi-ic"><i class="fas fa-hourglass-half"></i></span><small>Total HM</small><span class="v"><span id="kpiTotalHM">0</span> <em>HM</em></span></button>
+        <button type="button" class="kpi k-blue" onclick="openKpiDetail('bbm')" title="Klik untuk melihat detail Konsumsi BBM"><span class="kpi-ic"><i class="fas fa-gas-pump"></i></span><small>Konsumsi BBM</small><span class="v"><span id="kpiTotalBBM">0</span> <em>Liter</em></span></button>
+        <button type="button" class="kpi k-orange" onclick="openKpiDetail('due')" title="Unit dengan sisa HM ≤ 20"><span class="kpi-ic"><i class="fas fa-calendar-days"></i></span><small>Service Due</small><span class="v"><span id="kpiServiceDue">0</span> <em>Unit</em></span></button>
+        <button type="button" class="kpi k-green" onclick="openKpiDetail('keluhan')" title="Klik untuk melihat detail Keluhan Selesai"><span class="kpi-ic"><i class="fas fa-check"></i></span><small>Keluhan Selesai</small><span class="v"><span id="kpiKeluhanSelesai">0</span> <em>Keluhan</em></span></button>
+      </div>
+
+      <div class="grid-charts">
+        <section class="card">
+          <h3 class="ctitle"><i class="fas fa-warehouse"></i> Status Unit Fleet</h3>
+          <div class="donut-wrap">
+            <div class="donut"><canvas id="chartStatusUnit"></canvas><div class="donut-c"><b id="donutTotal">0</b><span>Unit</span></div></div>
+            <div id="statusLegend"></div>
+          </div>
+        </section>
+        <section class="card">
+          <h3 class="ctitle"><i class="fas fa-chart-column"></i> HM Operasional Bulanan <span class="legend-chip"><i></i>Total HM</span></h3>
+          <div class="chart-box"><canvas id="chartTrendHM"></canvas></div>
+        </section>
+        <section class="card">
+          <h3 class="ctitle"><i class="fas fa-gas-pump"></i> Konsumsi BBM per Bulan</h3>
+          <div class="chart-box"><canvas id="chartTrendBBM"></canvas></div>
+        </section>
+        <section class="card">
+          <h3 class="ctitle"><i class="fas fa-chart-simple"></i> Rata-rata BBM / HM per Unit</h3>
+          <div class="bhm-scroll"><div id="bhmWrap" class="bhm-wrap" style="height:206px"><canvas id="chartBBMperHM"></canvas></div></div>
+          <div id="bhmEmpty" class="empty hidden">Belum ada unit dengan data HM &amp; BBM pada periode filter ini.</div>
+          <div id="bhmSummary" class="bhm-sum"></div>
+        </section>
+      </div>
+
+      <section id="fleetCard" class="card fleet">
+        <div class="toolbar">
+          <h3><svg><use href="#ic-fork"/></svg> Monitoring Fleet Equipment</h3>
+          <label class="ctl"><i class="fas fa-calendar-days"></i><span>Bulan:</span>
+            <select id="filterBulan" onchange="applyDashboardFilters()"><option value="ALL">Semua</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></label>
+          <label class="ctl"><i class="fas fa-calendar"></i><span>Tahun:</span>
+            <select id="filterTahun" onchange="applyDashboardFilters()"><option value="2026">2026</option><option value="2025">2025</option></select></label>
+          <label class="ctl"><i class="fas fa-layer-group"></i><span>Jenis Unit:</span>
+            <select id="filterJenis" onchange="applyDashboardFilters()"><option value="ALL">Semua</option><option value="Forklift">Forklift</option><option value="Kalmar">Kalmar</option></select></label>
+          <label class="ctl"><i class="fas fa-heart-pulse"></i><span>Status:</span>
+            <select id="filterStatus" onchange="applyDashboardFilters()"><option value="ALL">Semua</option><option value="Operational">Operasional</option><option value="Maintenance">Maintenance</option><option value="Breakdown">Breakdown</option></select></label>
+          <label class="ctl search"><i class="fas fa-magnifying-glass"></i><input id="filterSearch" oninput="applyDashboardFilters()" placeholder="Cari No. Lambung / Unit..."></label>
+          <button type="button" class="ibtn" onclick="refreshAdminData(true)" title="Refresh data" aria-label="Refresh data"><i class="fas fa-rotate"></i></button>
+          <button type="button" class="btn-pdf" onclick="openPdfModal()" title="Export laporan lengkap (PDF)"><i class="fas fa-file-pdf"></i> Export PDF</button>
+        </div>
+        <div class="grid-bottom">
+          <div class="tbl-wrap">
+            <table class="ftable">
+              <thead><tr><th>No.</th><th>No. Lambung</th><th>Unit</th><th>HM Terakhir</th><th>HM Bulan Ini</th><th>Total BBM (L)</th><th>Sisa HM Service</th><th>Status PM</th><th>Status Unit</th><th>Detail</th></tr></thead>
+              <tbody id="tbodyFleetMonitoring"></tbody>
+            </table>
+          </div>
+          <div class="side-col">
+            <div class="side-card">
+              <h4><i class="fas fa-triangle-exclamation" style="color:#e0322d"></i> Keluhan Unit Aktif <span id="kelAktifCount" style="color:#e0322d">(0)</span></h4>
+              <div id="listKeluhanAktif"></div>
+            </div>
+            <div class="side-card">
+              <h4><i class="fas fa-calendar-days" style="color:#0b8f69"></i> Jadwal Servis Mendatang</h4>
+              <table class="mini"><thead><tr><th>No.</th><th>Unit</th><th>Tipe Servis</th><th>Target HM</th><th>Sisa HM</th></tr></thead><tbody id="tbodyPMUpcoming"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+</div>
+
+<!-- MODAL EXPORT PDF -->
+<div id="modalPdf" class="fixed inset-0 bg-slate-900/70 hidden z-50 flex items-center justify-center p-4" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+    <h3 class="font-black text-base text-navy"><i class="fas fa-file-pdf" style="color:#d02a2a"></i> Export Laporan PDF</h3>
+    <p class="text-xs text-slate-500">Laporan lengkap: ringkasan eksekutif &amp; grafik, monitoring fleet, log HM, konsumsi BBM, jadwal PM, keluhan, dan riwayat maintenance.</p>
+    <form onsubmit="startPdfExport(event)" class="space-y-3 text-xs">
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="font-bold block mb-1">Bulan</label>
+          <select id="pdfBulan" class="w-full p-2.5 border rounded-xl font-semibold"><option value="ALL">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
+        <div><label class="font-bold block mb-1">Tahun</label><select id="pdfTahun" class="w-full p-2.5 border rounded-xl font-semibold"></select></div>
+      </div>
+      <div><label class="font-bold block mb-1">Jenis Unit</label>
+        <select id="pdfJenis" class="w-full p-2.5 border rounded-xl font-semibold"><option value="ALL">Semua Jenis (Forklift &amp; Kalmar)</option><option value="Forklift">Forklift</option><option value="Kalmar">Kalmar</option></select></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('modalPdf').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-200 font-bold">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#d02a2a"><i class="fas fa-download"></i> Buat PDF</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modalKpiDetail" class="fixed inset-0 bg-slate-900/70 hidden z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeKpiDetail()">
+  <div class="bg-white rounded-2xl w-full max-w-5xl flex flex-col" style="max-height:88vh">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+      <div><h3 class="font-black text-base text-navy" id="kdTitle">Detail</h3><div id="kdSub" class="text-xs text-slate-500 font-semibold"></div></div>
+      <button onclick="closeKpiDetail()" class="text-slate-400 text-lg w-9 h-9 rounded-lg hover:bg-slate-100"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="p-5 overflow-auto" id="kdBody"></div>
+  </div>
+</div>
+
+<div id="modalUnitDetail" class="fixed inset-0 bg-slate-900/70 hidden z-50 flex items-center justify-center p-4" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-6">
+    <div class="flex items-center justify-between mb-3"><h3 class="font-black text-base text-navy" id="udTitle">Detail Unit</h3><button onclick="document.getElementById('modalUnitDetail').classList.add('hidden')" class="text-slate-400 text-lg"><i class="fas fa-xmark"></i></button></div>
+    <div id="udBody" class="text-sm space-y-2"></div>
+  </div>
+</div>
+
+
+<script>
+  let dbCache = null;
+  let charts = {};
+  const adminUser = { nama: 'Dashboard Publik', username: 'public' };
+
+  function showAdminLoader(txt = 'Memuat data...') {
+    document.getElementById('adminLoaderText').innerText = txt;
+    document.getElementById('adminLoader').classList.remove('hidden');
+  }
+  function hideAdminLoader() {
+    document.getElementById('adminLoader').classList.add('hidden');
+  }
+
+  async function fetchPublicDashboardData(force) {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)
+          .getPublicDashboardData(force === true);
+      });
+    }
+
+    const cfg = window.FORKAL_CONFIG || {};
+    const baseUrl = String(cfg.GAS_WEB_APP_URL || '').trim();
+    if (!baseUrl || baseUrl.indexOf('PASTE_URL_') === 0) {
+      throw new Error('URL Web App Apps Script belum diisi di file config.js.');
+    }
+
+    const params = new URLSearchParams({
+      api: 'publicDashboard',
+      _t: String(Date.now())
+    });
+    if (force === true) params.set('force', '1');
+    if (cfg.PUBLIC_API_KEY) params.set('key', String(cfg.PUBLIC_API_KEY));
+
+    const sep = baseUrl.includes('?') ? '&' : '?';
+    const resp = await fetch(baseUrl + sep + params.toString(), {
+      method: 'GET',
+      redirect: 'follow'
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status + ' saat mengambil data dari Apps Script.');
+
+    const txt = await resp.text();
+    let json;
+    try {
+      json = JSON.parse(txt);
+    } catch (e) {
+      throw new Error('Respon Apps Script bukan JSON. Pastikan Code.gs sudah diupdate dan di-deploy ulang (Who has access: Anyone).');
+    }
+    if (!json || json.ok === false) {
+      throw new Error((json && json.error) || 'Gagal memuat data dashboard publik.');
+    }
+    return json.data;
+  }
+
+  function refreshAdminData(force) {
+    showAdminLoader(force === true ? 'Mengambil data terbaru...' : 'Menyinkronkan database fleet...');
+    fetchPublicDashboardData(force === true)
+      .then(data => {
+        hideAdminLoader();
+        dbCache = data;
+        applyDashboardFilters();
+        renderSidePanels();
+      })
+      .catch(err => {
+        hideAdminLoader();
+        alert('Gagal memuat data: ' + (err && err.message ? err.message : err));
+      });
+  }
+
+  const fmtN = (n, d = 0) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Helper normalisasi properti agar tahan terhadap variasi header Google Sheets
+  const getJenis = u => u.Jenis_Unit || u.Jenis || (u.No_Lambung ? (/kalmar/i.test(u.No_Lambung) ? 'Kalmar' : 'Forklift') : '-');
+  const getStatusUnit = u => u.Status_Unit || u.Status_Operasi || 'Operational';
+  const getTgl = r => {
+    const raw = r.Tanggal || r.Tanggal_Pengisian || r.Tanggal_BBM || r.Date || r.Timestamp || '';
+    return String(raw).substring(0, 10);
+  };
+  const getBBMHM = r => r.HM_Pengisian ?? r.HM_Saat_Pengisian ?? r.HM ?? r.HM_Awal ?? r.Hour_Meter ?? 0;
+  const getBBMLiter = r => r.Jumlah_Liter ?? r.Liter ?? r.Volume ?? r.Qty_Liter ?? r.BBM_Liter ?? 0;
+  const getBBMJenis = r => r.Jenis_BBM || r.Tipe_BBM || r.BBM || r.Bahan_Bakar || 'Solar (B35)';
+  const getHMAwal = r => r.HM_Awal ?? r.HM_Akhir ?? r.HM ?? 0;
+  const getHMOperasional = r => {
+    if (getHMStatus(r) !== 'Selesai') return null;
+    let v = Number(r.HM_Operasional);
+    if (!(v > 0) && r.HM_Berikutnya !== undefined && r.HM_Berikutnya !== '') {
+      v = Number(r.HM_Berikutnya) - Number(getHMAwal(r));
+    }
+    return isNaN(v) ? 0 : Math.max(0, Number(v.toFixed(2)));
+  };
+  const getHMStatus = r => {
+    const st = String(r.Status_HM || r.Status || '').trim();
+    if (st && st !== '0' && st !== 'undefined') return st;
+    return Number(r.HM_Operasional || 0) > 0 ? 'Selesai' : 'Tercatat';
+  };
+
+  function tickClock() {
+    const d = new Date(), tz = 'Asia/Jakarta';
+    const tgl = d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: tz });
+    const jam = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+    document.getElementById('hdrDate').innerText = `${tgl} ${jam} WIB`;
+  }
+  const labelStatus = st => st === 'Operational' ? 'Operasional' : st;
+  function pmPill(st) {
+    if (st === 'Normal') return '<span class="pill p-green">Normal</span>';
+    if (/reminder/i.test(st || '')) return '<span class="pill p-yellow">Reminder</span>';
+    if (/overdue|lewat/i.test(st || '')) return '<span class="pill p-red">Overdue</span>';
+    return `<span class="pill p-yellow" style="background:#fcd34d">${esc(/due/i.test(st || '') ? 'Due Soon' : st)}</span>`;
+  }
+  function unitPill(st) {
+    const c = st === 'Operational' ? 'p-green' : (st === 'Maintenance' ? 'p-orange' : 'p-red');
+    return `<span class="pill ${c}">${esc(labelStatus(st))}</span>`;
+  }
+  function sisaPill(v) {
+    const n = Number(v);
+    return n <= 20 ? `<span class="pill p-red" style="min-width:70px">${fmtN(n)} HM</span>` : `${fmtN(n)} HM`;
+  }
+
+  function applyDashboardFilters() {
+    if (!dbCache) return;
+    const fBulan = document.getElementById('filterBulan').value;
+    const fTahun = document.getElementById('filterTahun').value;
+    const fJenis = document.getElementById('filterJenis').value;
+    const fStatus = document.getElementById('filterStatus').value;
+    const fSearch = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+    const matchDate = (dateStr) => {
+      if (!dateStr) return false;
+      if (fTahun !== 'ALL' && !dateStr.startsWith(fTahun)) return false;
+      if (fBulan !== 'ALL' && dateStr.substring(5, 7) !== fBulan) return false;
+      return true;
+    };
+    const units = dbCache.units.filter(u => fJenis === 'ALL' || getJenis(u) === fJenis);
+    const hmList = dbCache.hm.filter(r => matchDate(getTgl(r)) && (fJenis === 'ALL' || getJenis(r) === fJenis));
+    const bbmList = dbCache.bbm.filter(r => matchDate(getTgl(r)) && (fJenis === 'ALL' || getJenis(r) === fJenis));
+
+    const op = units.filter(u => getStatusUnit(u) === 'Operational').length;
+    const mnt = units.filter(u => getStatusUnit(u) === 'Maintenance').length;
+    const brk = units.filter(u => getStatusUnit(u) === 'Breakdown').length;
+    const totalHM = hmList.reduce((a, r) => a + Number(r.HM_Operasional || 0), 0);
+    const totalBBM = bbmList.reduce((a, r) => a + Number(getBBMLiter(r) || 0), 0);
+    const dueCount = dbCache.pm.filter(p => units.some(u => String(u.No_Lambung) === String(p.No_Lambung)) && Number(p.Sisa_HM) <= 20).length;
+
+    document.getElementById('kpiTotalUnit').innerText = units.length;
+    document.getElementById('kpiMaintenance').innerText = mnt;
+    document.getElementById('kpiBreakdown').innerText = brk;
+    document.getElementById('kpiTotalHM').innerText = fmtN(totalHM);
+    document.getElementById('kpiTotalBBM').innerText = fmtN(totalBBM);
+    document.getElementById('kpiServiceDue').innerText = dueCount;
+
+    // Keluhan selesai: periode berdasarkan Tanggal_Selesai (fallback Tanggal_Keluhan), ikut filter jenis unit
+    const unitSetKel = new Set(units.map(u => String(u.No_Lambung)));
+    const keluhanSelesai = (dbCache.keluhan || []).filter(k =>
+      k.Status_Perbaikan === 'Selesai Diperbaiki' &&
+      unitSetKel.has(String(k.No_Lambung)) &&
+      matchDate(String(k.Tanggal_Selesai || k.Tanggal_Keluhan || '').substring(0, 10)));
+    document.getElementById('kpiKeluhanSelesai').innerText = keluhanSelesai.length;
+
+    const rows = units.filter(u => (fStatus === 'ALL' || getStatusUnit(u) === fStatus) &&
+      (!fSearch || (String(u.No_Lambung) + ' ' + getJenis(u) + ' ' + (u.Merk_Tipe || '')).toLowerCase().includes(fSearch)));
+    document.getElementById('tbodyFleetMonitoring').innerHTML = rows.length ? rows.map((u, i) => {
+      const pm = dbCache.pm.find(p => String(p.No_Lambung) === String(u.No_Lambung)) || {};
+      const uHM = hmList.filter(r => String(r.No_Lambung) === String(u.No_Lambung)).reduce((a, b) => a + Number(b.HM_Operasional || 0), 0);
+      const uBBM = bbmList.filter(r => String(r.No_Lambung) === String(u.No_Lambung)).reduce((a, b) => a + Number(getBBMLiter(b) || 0), 0);
+      const sisa = pm.Sisa_HM !== undefined ? pm.Sisa_HM : 250;
+      const stUnit = getStatusUnit(u);
+      const jnsUnit = getJenis(u);
+      return `<tr>
+        <td>${i + 1}</td><td><span class="lamb">${esc(u.No_Lambung)}</span></td><td>${esc(jnsUnit)}</td>
+        <td>${fmtN(u.HM_Terakhir)}</td><td>${fmtN(uHM)}</td><td>${fmtN(uBBM)}</td>
+        <td>${sisaPill(sisa)}</td><td>${pmPill(pm.Status_PM || 'Normal')}</td><td>${unitPill(stUnit)}</td>
+        <td><button class="act v" title="Detail" onclick="viewUnit('${esc(u.No_Lambung)}')"><i class="far fa-eye"></i></button></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="10" class="empty">Tidak ada unit yang cocok dengan filter.</td></tr>';
+
+    dashCtx = { units, hmList, bbmList, keluhanSelesai, periode: periodeLabel() };
+    renderCharts(units, fTahun, fBulan);
+    renderBBMperHM();
+  }
+
+  function viewUnit(no) {
+    const u = dbCache.units.find(x => String(x.No_Lambung) === String(no)); if (!u) return;
+    const pm = dbCache.pm.find(p => String(p.No_Lambung) === String(no)) || {};
+    const row = (k, v) => `<div class="flex justify-between border-b border-slate-100 pb-1.5"><span class="text-slate-500">${k}</span><b class="text-navy">${v}</b></div>`;
+    document.getElementById('udTitle').innerText = `Unit ${u.No_Lambung} - ${u.Jenis_Unit}`;
+    document.getElementById('udBody').innerHTML = row('Merk / Tipe', esc(u.Merk_Tipe || '-')) + row('HM Terakhir', fmtN(u.HM_Terakhir)) +
+      row('Status Unit', unitPill(u.Status_Unit)) + row('Status Aktif', esc(u.Status_Aktif || '-')) +
+      row('Interval PM', pm.Interval_HM ? fmtN(pm.Interval_HM) + ' HM' : '-') + row('Target Servis', pm.Target_Servis_Berikutnya ? fmtN(pm.Target_Servis_Berikutnya) : '-') +
+      row('Sisa HM Servis', pm.Sisa_HM !== undefined ? fmtN(pm.Sisa_HM) + ' HM' : '-') + row('Status PM', pmPill(pm.Status_PM || 'Normal'));
+    document.getElementById('modalUnitDetail').classList.remove('hidden');
+  }
+
+
+  // ===== KPI detail (klik card) =====
+  let dashCtx = { units: [], hmList: [], bbmList: [], keluhanSelesai: [], periode: '' };
+  function periodeLabel() {
+    const b = document.getElementById('filterBulan'), t = document.getElementById('filterTahun');
+    const bn = b.value === 'ALL' ? 'Semua Bulan' : b.options[b.selectedIndex].text;
+    return `${bn} ${t.value === 'ALL' ? '' : t.value}`.trim();
+  }
+  function unitAgg(units, hmList, bbmList) {
+    return units.map(u => {
+      const no = String(u.No_Lambung);
+      const hm = hmList.filter(r => String(r.No_Lambung) === no).reduce((a, r) => a + Number(r.HM_Operasional || 0), 0);
+      const bbm = bbmList.filter(r => String(r.No_Lambung) === no).reduce((a, r) => a + Number(getBBMLiter(r) || 0), 0);
+      return { u, no, jenis: getJenis(u), hm, bbm };
+    });
+  }
+  function kdTable(heads, rowsHtml) {
+    return `<div class="overflow-x-auto"><table class="sub-table"><thead><tr>${heads.map(h => `<th class="${h[1] || ''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rowsHtml || `<tr><td colspan="${heads.length}" class="empty">Tidak ada data.</td></tr>`}</tbody></table></div>`;
+  }
+  function openKpiDetail(type) {
+    if (!dbCache) return;
+    const { units, hmList, bbmList, periode } = dashCtx;
+    const agg = unitAgg(units, hmList, bbmList);
+    const chip = (l, v) => `<div class="kd-chip">${l}<b>${v}</b></div>`;
+    let title = '', sub = '', body = '';
+    const statusRows = st => {
+      const list = units.filter(u => getStatusUnit(u) === st);
+      const kel = dbCache.keluhan || [];
+      return list.map((u, i) => {
+        const k = kel.filter(x => String(x.No_Lambung) === String(u.No_Lambung) && x.Status_Perbaikan !== 'Selesai Diperbaiki').slice(-1)[0];
+        return `<tr><td class="c">${i + 1}</td><td><span class="lamb">${esc(u.No_Lambung)}</span></td><td>${esc(getJenis(u))}</td><td>${esc(u.Merk_Tipe || '-')}</td><td class="r">${fmtN(u.HM_Terakhir, 1)}</td><td>${k ? esc(k.Deskripsi) : '<span class="text-slate-400">-</span>'}</td></tr>`;
+      }).join('');
+    };
+    if (type === 'unit') {
+      title = 'Detail Total Unit'; sub = `${units.length} unit terdaftar`;
+      const c = s => units.filter(u => getStatusUnit(u) === s).length;
+      body = `<div class="kd-sum">${chip('Operational', c('Operational'))}${chip('Maintenance', c('Maintenance'))}${chip('Breakdown', c('Breakdown'))}</div>` +
+        kdTable([['No', 'c'], ['No. Lambung'], ['Jenis'], ['Merk / Tipe'], ['HM Terakhir', 'r'], ['Status', 'c']],
+          units.map((u, i) => `<tr><td class="c">${i + 1}</td><td><span class="lamb">${esc(u.No_Lambung)}</span></td><td>${esc(getJenis(u))}</td><td>${esc(u.Merk_Tipe || '-')}</td><td class="r">${fmtN(u.HM_Terakhir, 1)}</td><td class="c">${unitPill(getStatusUnit(u))}</td></tr>`).join(''));
+    } else if (type === 'maintenance' || type === 'breakdown') {
+      const st = type === 'maintenance' ? 'Maintenance' : 'Breakdown';
+      const n = units.filter(u => getStatusUnit(u) === st).length;
+      title = `Detail Unit ${st}`; sub = `${n} unit`;
+      body = kdTable([['No', 'c'], ['No. Lambung'], ['Jenis'], ['Merk / Tipe'], ['HM Terakhir', 'r'], ['Keluhan Aktif']], statusRows(st));
+    } else if (type === 'hm') {
+      const list = agg.slice().sort((a, b) => b.hm - a.hm), tot = list.reduce((a, x) => a + x.hm, 0), mx = list[0] ? list[0].hm : 0;
+      title = 'Detail Total HM'; sub = `Periode ${periode}`;
+      body = `<div class="kd-sum">${chip('Total HM', fmtN(tot, 1))}${chip('Unit Aktif Beroperasi', list.filter(x => x.hm > 0).length)}${chip('Rata-rata / Unit', fmtN(list.length ? tot / list.length : 0, 1))}</div>` +
+        kdTable([['No', 'c'], ['No. Lambung'], ['Jenis'], ['HM Operasional', 'r'], ['Proporsi']],
+          list.map((x, i) => `<tr><td class="c">${i + 1}</td><td><span class="lamb">${esc(x.no)}</span></td><td>${esc(x.jenis)}</td><td class="r font-bold">${fmtN(x.hm, 1)} HM</td><td><div class="kd-bar"><i style="width:${mx ? Math.round(x.hm / mx * 100) : 0}%"></i></div></td></tr>`).join(''));
+    } else if (type === 'bbm') {
+      const list = agg.slice().sort((a, b) => b.bbm - a.bbm), tot = list.reduce((a, x) => a + x.bbm, 0), mx = list[0] ? list[0].bbm : 0;
+      title = 'Detail Konsumsi BBM'; sub = `Periode ${periode}`;
+      body = `<div class="kd-sum">${chip('Total BBM', fmtN(tot, 1) + ' L')}${chip('Jumlah Pengisian', bbmList.length + 'x')}${chip('Rata-rata / Unit', fmtN(list.length ? tot / list.length : 0, 1) + ' L')}</div>` +
+        kdTable([['No', 'c'], ['No. Lambung'], ['Jenis'], ['Total BBM', 'r'], ['Proporsi']],
+          list.map((x, i) => `<tr><td class="c">${i + 1}</td><td><span class="lamb">${esc(x.no)}</span></td><td>${esc(x.jenis)}</td><td class="r font-bold">${fmtN(x.bbm, 1)} L</td><td><div class="kd-bar"><i style="width:${mx ? Math.round(x.bbm / mx * 100) : 0}%;background:linear-gradient(90deg,#3cc3e6,#0e8fb5)"></i></div></td></tr>`).join(''));
+    } else if (type === 'due') {
+      const list = (dbCache.pm || []).filter(p => units.some(u => String(u.No_Lambung) === String(p.No_Lambung)) && Number(p.Sisa_HM) <= 20).sort((a, b) => Number(a.Sisa_HM) - Number(b.Sisa_HM));
+      title = 'Detail Service Due'; sub = `${list.length} unit dengan sisa HM \u2264 20`;
+      body = kdTable([['No', 'c'], ['No. Lambung'], ['Jenis'], ['HM Saat Ini', 'r'], ['Target Servis', 'r'], ['Sisa HM', 'c'], ['Status PM', 'c']],
+        list.map((p, i) => `<tr><td class="c">${i + 1}</td><td><span class="lamb">${esc(p.No_Lambung)}</span></td><td>${esc(getJenis(p))}</td><td class="r">${fmtN(p.HM_Saat_Ini, 1)}</td><td class="r">${fmtN(p.Target_Servis_Berikutnya, 1)}</td><td class="c"><span class="pill p-red" style="min-width:70px">${fmtN(p.Sisa_HM)} HM</span></td><td class="c">${pmPill(p.Status_PM || 'Normal')}</td></tr>`).join(''));
+    }
+    else if (type === 'keluhan') {
+      const list = (dashCtx.keluhanSelesai || []).slice().sort((a, b) =>
+        String(b.Tanggal_Selesai || b.Tanggal_Keluhan || '').localeCompare(String(a.Tanggal_Selesai || a.Tanggal_Keluhan || '')));
+      const d10 = v => String(v || '').substring(0, 10);
+      const durasi = k => {
+        const a = new Date(d10(k.Tanggal_Mulai) || d10(k.Tanggal_Keluhan)), b = new Date(d10(k.Tanggal_Selesai));
+        if (isNaN(a) || isNaN(b)) return null;
+        return Math.max(0, Math.round((b - a) / 86400000)) + 1;
+      };
+      const dur = list.map(durasi).filter(x => x !== null);
+      const avgDur = dur.length ? dur.reduce((a, x) => a + x, 0) / dur.length : 0;
+      title = 'Detail Keluhan Unit Selesai'; sub = `${list.length} keluhan selesai diperbaiki \u2022 Periode ${periode}`;
+      body = `<div class="kd-sum">${chip('Keluhan Selesai', list.length)}${chip('Rata-rata Durasi', fmtN(avgDur, 1) + ' hari')}</div>` +
+        kdTable([['No', 'c'], ['ID Keluhan'], ['Unit'], ['Kerusakan'], ['Mulai', 'c'], ['Selesai', 'c'], ['Durasi', 'c'], ['Tindakan Perbaikan'], ['Teknisi']],
+          list.map((k, i) => { const dd = durasi(k); return `<tr><td class="c">${i + 1}</td><td class="font-bold text-navy whitespace-nowrap">${esc(k.Keluhan_ID)}</td><td><span class="lamb">${esc(k.No_Lambung)}</span></td><td><b class="text-navy">${esc(k.Kategori_Kerusakan || '-')}:</b> ${esc(k.Deskripsi || '-')}</td><td class="c whitespace-nowrap">${esc(d10(k.Tanggal_Mulai) || '-')}</td><td class="c whitespace-nowrap">${esc(d10(k.Tanggal_Selesai) || '-')}</td><td class="c">${dd !== null ? dd + ' hr' : '-'}</td><td>${esc(k.Tindakan_Perbaikan || '-')}</td><td>${esc(k.Teknisi || '-')}</td></tr>`; }).join(''));
+    }
+    document.getElementById('kdTitle').innerText = title;
+    document.getElementById('kdSub').innerText = sub;
+    document.getElementById('kdBody').innerHTML = body;
+    document.getElementById('modalKpiDetail').classList.remove('hidden');
+  }
+  function closeKpiDetail() { document.getElementById('modalKpiDetail').classList.add('hidden'); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeKpiDetail(); });
+
+  // ===== Chart rata-rata BBM / HM per unit =====
+  function renderBBMperHM() {
+    const { units, hmList, bbmList } = dashCtx;
+    const data = unitAgg(units, hmList, bbmList).filter(x => x.hm > 0 && x.bbm > 0)
+      .map(x => ({ ...x, r: x.bbm / x.hm })).sort((a, b) => b.r - a.r);
+    const wrap = document.getElementById('bhmWrap'), empty = document.getElementById('bhmEmpty');
+    charts.bbmhm = null; // sudah di-destroy oleh renderCharts()
+    if (!data.length) {
+      wrap.classList.add('hidden'); empty.classList.remove('hidden');
+      document.getElementById('bhmSummary').innerHTML = ''; return;
+    }
+    wrap.classList.remove('hidden'); empty.classList.add('hidden');
+    const totHM = data.reduce((a, x) => a + x.hm, 0), totBBM = data.reduce((a, x) => a + x.bbm, 0);
+    document.getElementById('bhmSummary').innerHTML =
+      `Rata-rata fleet: <b>${fmtN(totBBM / totHM, 2)} L/HM</b>`;
+    wrap.style.height = Math.max(206, data.length * 25 + 8) + 'px';
+    const valLabel = {
+      id: 'valLabel',
+      afterDatasetsDraw(chart) {
+        const c = chart.ctx, m = chart.getDatasetMeta(0);
+        c.save(); c.font = '800 11px Plus Jakarta Sans, sans-serif'; c.fillStyle = '#0b2a26'; c.textBaseline = 'middle';
+        m.data.forEach((bar, i) => c.fillText(fmtN(data[i].r, 2) + ' L/HM', bar.x + 8, bar.y));
+        c.restore();
+      }
+    };
+    charts.bbmhm = new Chart(document.getElementById('chartBBMperHM'), {
+      type: 'bar', plugins: [valLabel],
+      data: {
+        labels: data.map(x => x.no),
+        datasets: [{
+          label: 'L/HM', data: data.map(x => Number(x.r.toFixed(3))), borderRadius: 3, maxBarThickness: 16, minBarLength: 8,
+          backgroundColor: data.map((_, i) => i === 0 ? '#08714f' : (i < 3 ? '#3fc455' : (i < 6 ? '#92dca6' : '#bfeccb')))
+        }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 70 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => { const x = data[ctx.dataIndex]; return [`${fmtN(x.r, 2)} L/HM`, `BBM: ${fmtN(x.bbm, 1)} L`, `HM: ${fmtN(x.hm, 1)}`]; } } }
+        },
+        scales: { x: { display: false, beginAtZero: true }, y: { grid: { display: false }, border: { display: false }, ticks: { autoSkip: false, color: '#1f3b3a', font: { size: 11, weight: '700' } } } }
+      }
+    });
+  }
+
+  const bubblePlugin = {
+    id: 'bubble',
+    afterDatasetsDraw(chart, _a, opt) {
+      if (!opt || opt.index == null || opt.index < 0) return;
+      const m = chart.getDatasetMeta(0).data[opt.index]; if (!m) return;
+      const t = opt.fmt(chart.data.datasets[0].data[opt.index]);
+      const c = chart.ctx; c.save(); c.font = '800 11px Plus Jakarta Sans, sans-serif';
+      const w = c.measureText(t).width + 16, h = 21, y = Math.max(1, m.y - h - 9);
+      const x = Math.min(Math.max(1, m.x - w / 2), chart.width - w - 1);
+      const fill = opt.dark ? '#168a3a' : '#fff';
+      c.shadowColor = 'rgba(6,60,50,.22)'; c.shadowBlur = 8; c.shadowOffsetY = 2;
+      c.beginPath(); c.roundRect(x, y, w, h, 5); c.fillStyle = fill; c.fill(); c.shadowColor = 'transparent';
+      c.beginPath(); c.moveTo(m.x - 5, y + h); c.lineTo(m.x, y + h + 5); c.lineTo(m.x + 5, y + h); c.fill();
+      c.fillStyle = opt.dark ? '#fff' : '#0b2a26'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x + w / 2, y + h / 2 + 1); c.restore();
+    }
+  };
+
+  function renderCharts(units, tahun, fBulan) {
+    Object.values(charts).forEach(c => c && c.destroy());
+    const op = units.filter(u => getStatusUnit(u) === 'Operational').length;
+    const mnt = units.filter(u => getStatusUnit(u) === 'Maintenance').length;
+    const brk = units.filter(u => getStatusUnit(u) === 'Breakdown').length;
+    const tot = units.length || 1;
+    document.getElementById('donutTotal').innerText = units.length;
+    document.getElementById('statusLegend').innerHTML = [['Operasional', '#27a844', op], ['Maintenance', '#fdb515', mnt], ['Breakdown', '#ef4444', brk]]
+      .map(([n, c, v]) => `<div class="dl"><i style="background:${c}"></i><span>${n}</span><b>: ${v} Unit (${Math.round(v / tot * 100)}%)</b></div>`).join('');
+    charts.status = new Chart(document.getElementById('chartStatusUnit'), {
+      type: 'doughnut',
+      data: { labels: ['Operasional', 'Maintenance', 'Breakdown'], datasets: [{ data: units.length ? [op, mnt, brk] : [1], backgroundColor: units.length ? ['#27a844', '#fdb515', '#ef4444'] : ['#dbe7e3'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '73%', plugins: { legend: { display: false }, tooltip: { enabled: units.length > 0 } } }
+    });
+
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const yy = String(tahun === 'ALL' ? new Date().getFullYear() : tahun);
+    const labels = monthNames.map(n => [n, yy.slice(2)]);
+    const jenis = document.getElementById('filterJenis').value;
+    const sumBy = (list, getter) => monthNames.map((_, i) => list.filter(r => getTgl(r).startsWith(`${yy}-${String(i + 1).padStart(2, '0')}`) && (jenis === 'ALL' || getJenis(r) === jenis))
+      .reduce((a, b) => a + Number(getter(b) || 0), 0));
+    const trendHM = sumBy(dbCache.hm, r => r.HM_Operasional), trendBBM = sumBy(dbCache.bbm, getBBMLiter);
+    const pick = arr => fBulan !== 'ALL' ? Number(fBulan) - 1 : arr.reduce((a, v, i) => v > 0 ? i : a, -1);
+    const grid = { color: '#e3eeeb' };
+    const tick = { color: '#1f3b3a', font: { size: 10.5, weight: '600' } };
+    const baseOpt = { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30, right: 8 } },
+      scales: { x: { grid: { display: false }, ticks: { ...tick, maxRotation: 0, autoSkipPadding: 2 } }, y: { beginAtZero: true, grid, ticks: { ...tick, callback: v => fmtN(v) }, border: { display: false } } } };
+    const grad = (ctx, c0, c1) => { const a = ctx.chart.chartArea; if (!a) return c1; const g = ctx.chart.ctx.createLinearGradient(0, a.bottom, 0, a.top); g.addColorStop(0, c0); g.addColorStop(1, c1); return g; };
+    const iHM = pick(trendHM), iBBM = pick(trendBBM);
+    const now = new Date(), nowKey = now.getFullYear() * 12 + now.getMonth();
+    const lineBBM = trendBBM.map((v, i) => !v && Number(yy) * 12 + i > nowKey ? null : v); // bulan mendatang tidak digambar
+
+    charts.trendHM = new Chart(document.getElementById('chartTrendHM'), {
+      type: 'bar', plugins: [bubblePlugin],
+      data: { labels, datasets: [{ label: 'Total HM', data: trendHM, borderRadius: 3, maxBarThickness: 24, categoryPercentage: .85, barPercentage: .85,
+        backgroundColor: ctx => ctx.dataIndex === iHM ? grad(ctx, '#04553f', '#0a7a5c') : '#7fe3cd' }] },
+      options: { ...baseOpt, plugins: { legend: { display: false }, bubble: { index: iHM, fmt: v => fmtN(v) + ' HM' } } }
+    });
+    charts.trendBBM = new Chart(document.getElementById('chartTrendBBM'), {
+      type: 'line', plugins: [bubblePlugin],
+      data: { labels, datasets: [{ label: 'Total BBM (Liter)', data: lineBBM, borderColor: '#22a447', borderWidth: 2.5, cubicInterpolationMode: 'monotone', fill: true, clip: false, pointRadius: 3.5, pointBackgroundColor: '#fff', pointBorderColor: '#22a447', pointBorderWidth: 2,
+        backgroundColor: ctx => grad(ctx, 'rgba(34,164,71,.02)', 'rgba(34,164,71,.34)') }] },
+      options: { ...baseOpt, plugins: { legend: { display: false }, bubble: { index: iBBM, dark: true, fmt: v => fmtN(v) + ' L' } } }
+    });
+  }
+
+  function renderSidePanels() {
+    const open = dbCache.keluhan.filter(k => k.Status_Perbaikan !== 'Selesai Diperbaiki');
+    document.getElementById('kelAktifCount').innerText = `(${open.length})`;
+    const jenisNo = no => { const u = dbCache.units.find(x => String(x.No_Lambung) === String(no)); return u ? getJenis(u) : 'Unit'; };
+    document.getElementById('listKeluhanAktif').innerHTML = open.length ? open.slice().reverse().slice(0, 3).map(k => {
+      const prog = k.Status_Perbaikan === 'Dalam Perbaikan';
+      return `<div class="kel"><span class="kel-ic"><svg><use href="#ic-fork"/></svg></span>
+        <div><div class="id">${esc(k.Keluhan_ID)}</div><div class="ds">${esc(jenisNo(k.No_Lambung))} ${esc(k.No_Lambung)} - ${esc(k.Deskripsi)}</div></div>
+        <span class="pill ${prog ? 'p-blue' : 'p-yellow'}">${esc(k.Status_Perbaikan)}</span></div>`;
+    }).join('') : '<div class="empty">Tidak ada keluhan aktif.</div>';
+
+    const up = dbCache.pm.slice().sort((a, b) => Number(a.Sisa_HM) - Number(b.Sisa_HM)).slice(0, 3);
+    document.getElementById('tbodyPMUpcoming').innerHTML = up.length ? up.map((p, i) =>
+      `<tr><td>${i + 1}</td><td>${esc(p.No_Lambung)}</td><td>PM Berkala</td><td class="tgt">${fmtN(p.Target_Servis_Berikutnya)}</td><td><span class="pill ${Number(p.Sisa_HM) <= 20 ? 'p-red' : 'p-yellow'}">${fmtN(p.Sisa_HM)} HM</span></td></tr>`
+    ).join('') : '<tr><td colspan="5" class="empty">Belum ada data PM.</td></tr>';
+  }
+
+  function openPdfModal() {
+    if (!dbCache) { alert('Data belum dimuat. Tunggu sebentar atau klik Refresh.'); return; }
+    const ys = new Set([String(new Date().getFullYear())]);
+    [].concat(dbCache.hm || [], dbCache.bbm || []).forEach(r => { const y = getTgl(r).substring(0, 4); if (/^\d{4}$/.test(y)) ys.add(y); });
+    const selT = document.getElementById('pdfTahun'), curT = document.getElementById('filterTahun').value;
+    selT.innerHTML = '<option value="ALL">Semua Tahun</option>' + [...ys].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+    selT.value = (curT === 'ALL' || ys.has(curT)) ? curT : String(new Date().getFullYear());
+    document.getElementById('pdfBulan').value = document.getElementById('filterBulan').value;
+    document.getElementById('pdfJenis').value = document.getElementById('filterJenis').value;
+        document.getElementById('modalPdf').classList.remove('hidden');
+  }
+
+  // Konstanta laporan PDF
+  const PC = { navy: [18, 52, 90], navy2: [11, 42, 77], orange: [242, 140, 40], ink: [30, 41, 59], line: [225, 234, 245], mute: [122, 139, 163] };
+  const PDF_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  function pdfLoadLogo() {
+    return new Promise(res => {
+      const el = document.querySelector('.side-logo img');
+      if (!el || !el.src) return res(null);
+      const im = new Image();
+      im.onload = () => res({ data: el.src, w: im.naturalWidth, h: im.naturalHeight });
+      im.onerror = () => res(null);
+      im.src = el.src;
+    });
+  }
+
+  function pdfChartImage(cfg, w, h) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cfg.plugins = (cfg.plugins || []).concat([{ id: 'bgw', beforeDraw(c) { c.ctx.save(); c.ctx.fillStyle = '#fff'; c.ctx.fillRect(0, 0, c.width, c.height); c.ctx.restore(); } }]);
+    cfg.options = Object.assign({ responsive: false, animation: false, devicePixelRatio: 1 }, cfg.options || {});
+    const ch = new Chart(cv, cfg); const url = cv.toDataURL('image/png'); ch.destroy(); return url;
+  }
+
+  function startPdfExport(e) {
+    e.preventDefault();
+    if (!window.jspdf || !window.jspdf.jsPDF) { alert('Library PDF belum termuat. Periksa koneksi internet lalu coba lagi.'); return; }
+    const o = { bulan: document.getElementById('pdfBulan').value, tahun: document.getElementById('pdfTahun').value, jenis: document.getElementById('pdfJenis').value };
+    document.getElementById('modalPdf').classList.add('hidden');
+    showAdminLoader('Menyusun laporan PDF...');
+    setTimeout(() => {
+      buildFleetPDF(o).catch(err => { console.error(err); alert('Gagal membuat PDF: ' + (err && err.message ? err.message : err)); }).finally(hideAdminLoader);
+    }, 60);
+  }
+
+  async function buildFleetPDF(o) {
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    if (typeof doc.autoTable !== 'function') throw new Error('Plugin tabel PDF belum termuat.');
+    const PW = 297, PH = 210, M = 14, CW = PW - M * 2, C = PC;
+    const logo = await pdfLoadLogo();
+    const T = s => String(s == null ? '' : s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '');
+    const rp = v => 'Rp ' + Number(v || 0).toLocaleString('id-ID');
+    const fd = s => { const m = String(s || '').substring(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : T(s || '-'); };
+    const now = new Date();
+    const printedAt = now.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    const by = 'Dashboard Publik';
+    const periode = o.bulan === 'ALL' ? (o.tahun === 'ALL' ? 'Semua Periode' : 'Tahun ' + o.tahun) : PDF_BULAN[Number(o.bulan) - 1] + (o.tahun === 'ALL' ? '' : ' ' + o.tahun);
+    const jenisTxt = o.jenis === 'ALL' ? 'Forklift & Kalmar' : o.jenis;
+    const docNo = 'FLT/' + now.toISOString().slice(0, 10).replace(/-/g, '') + '/' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+
+    // ---------- DATA ----------
+    const db = dbCache;
+    const unitsAll = db.units || [], unitByNo = {};
+    unitsAll.forEach(u => unitByNo[String(u.No_Lambung)] = u);
+    const jenisOf = r => { const u = unitByNo[String(r.No_Lambung)]; return u ? getJenis(u) : getJenis(r); };
+    const okJenis = r => o.jenis === 'ALL' || jenisOf(r) === o.jenis;
+    const inPeriod = d => { if (!d) return false; if (o.tahun !== 'ALL' && !d.startsWith(o.tahun)) return false; if (o.bulan !== 'ALL' && d.substring(5, 7) !== o.bulan) return false; return true; };
+    const byDate = get => (a, b) => String(get(a)).localeCompare(String(get(b)));
+    const units = unitsAll.filter(u => o.jenis === 'ALL' || getJenis(u) === o.jenis);
+    const unitSet = new Set(units.map(u => String(u.No_Lambung)));
+    const hmList = (db.hm || []).filter(r => inPeriod(getTgl(r)) && okJenis(r)).sort(byDate(getTgl));
+    const bbmList = (db.bbm || []).filter(r => inPeriod(getTgl(r)) && okJenis(r)).sort(byDate(getTgl));
+    const pmList = (db.pm || []).filter(p => unitSet.has(String(p.No_Lambung)));
+    const kelList = (db.keluhan || []).filter(k => (o.jenis === 'ALL' || unitSet.has(String(k.No_Lambung))) && (inPeriod(String(k.Tanggal_Keluhan || '').substring(0, 10)) || k.Status_Perbaikan !== 'Selesai Diperbaiki')).sort(byDate(k => k.Tanggal_Keluhan || ''));
+    const mntList = (db.maintenance || []).filter(m => (o.jenis === 'ALL' || unitSet.has(String(m.No_Lambung))) && inPeriod(String(m.Tanggal_Servis || '').substring(0, 10))).sort(byDate(m => m.Tanggal_Servis || ''));
+
+    const cnt = st => units.filter(u => getStatusUnit(u) === st).length;
+    const op = cnt('Operational'), mnt = cnt('Maintenance'), brk = cnt('Breakdown');
+    const totalHM = hmList.reduce((a, r) => a + Number(r.HM_Operasional || 0), 0);
+    const totalBBM = bbmList.reduce((a, r) => a + Number(getBBMLiter(r) || 0), 0);
+    const dueCount = pmList.filter(p => Number(p.Sisa_HM) <= 20).length;
+    const overdue = pmList.filter(p => Number(p.Sisa_HM) <= 0).length;
+    const kelAktif = kelList.filter(k => k.Status_Perbaikan !== 'Selesai Diperbaiki');
+    const totalBiaya = mntList.reduce((a, m) => a + Number(m.Biaya || 0), 0);
+    const agg = {}; units.forEach(u => agg[String(u.No_Lambung)] = { hm: 0, bbm: 0, n: 0 });
+    hmList.forEach(r => { const a = agg[String(r.No_Lambung)]; if (a) a.hm += Number(r.HM_Operasional || 0); });
+    bbmList.forEach(r => { const a = agg[String(r.No_Lambung)]; if (a) { a.bbm += Number(getBBMLiter(r) || 0); a.n++; } });
+    const pmLabel = st => /reminder/i.test(st || '') ? 'Reminder' : (/overdue|lewat/i.test(st || '') ? 'Overdue' : (/due/i.test(st || '') ? 'Due Soon' : (st || 'Normal')));
+
+    // ---------- CHARTS (offscreen, bebas dari filter dashboard) ----------
+    const yy = o.tahun === 'ALL' ? String(now.getFullYear()) : o.tahun;
+    const mS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const sumM = (list, g) => mS.map((_, i) => list.filter(r => okJenis(r) && getTgl(r).startsWith(`${yy}-${String(i + 1).padStart(2, '0')}`)).reduce((a, b) => a + Number(g(b) || 0), 0));
+    const trHM = sumM(db.hm || [], r => r.HM_Operasional), trBBM = sumM(db.bbm || [], getBBMLiter);
+    const valPlug = fmt => ({ id: 'val', afterDatasetsDraw(ch) { const c = ch.ctx; c.save(); c.font = '600 17px Helvetica, Arial, sans-serif'; c.fillStyle = '#12345A'; c.textAlign = 'center'; c.textBaseline = 'bottom'; ch.getDatasetMeta(0).data.forEach((el, i) => { const v = ch.data.datasets[0].data[i]; if (v > 0) c.fillText(fmt(v), el.x, el.y - 6); }); c.restore(); } });
+    const tk = { color: '#40587a', font: { size: 20, weight: '600' } };
+    const axes = { layout: { padding: { top: 28, right: 10 } }, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: tk }, y: { beginAtZero: true, grid: { color: '#e6edf6' }, ticks: tk, border: { display: false } } } };
+    const imgStatus = pdfChartImage({ type: 'doughnut',
+      data: { labels: [`Operational (${op})`, `Maintenance (${mnt})`, `Breakdown (${brk})`], datasets: [{ data: units.length ? [op, mnt, brk] : [1, 0, 0], backgroundColor: ['#2EB05E', '#FDB022', '#EF4444'], borderWidth: 3, borderColor: '#fff' }] },
+      options: { cutout: '64%', layout: { padding: 14 }, plugins: { legend: { position: 'right', labels: { font: { size: 22, weight: '600' }, boxWidth: 22, padding: 16, color: '#25406a' } } } },
+      plugins: [{ id: 'ctr', afterDraw(ch) { const a = ch.chartArea, c = ch.ctx, x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2; c.save(); c.textAlign = 'center'; c.fillStyle = '#12345A'; c.font = '800 58px Helvetica, Arial, sans-serif'; c.textBaseline = 'alphabetic'; c.fillText(units.length, x, y + 14); c.font = '600 22px Helvetica, Arial, sans-serif'; c.fillText('Unit', x, y + 42); c.restore(); } }] }, 850, 520);
+    const imgHM = pdfChartImage({ type: 'bar', plugins: [valPlug(v => fmtN(v))], data: { labels: mS, datasets: [{ data: trHM, backgroundColor: '#1976D2', borderRadius: 4, maxBarThickness: 34 }] }, options: axes }, 850, 520);
+    const imgBBM = pdfChartImage({ type: 'line', plugins: [valPlug(v => fmtN(v))], data: { labels: mS, datasets: [{ data: trBBM, borderColor: '#F28C28', borderWidth: 5, tension: .35, fill: true, backgroundColor: 'rgba(242,140,40,.15)', pointRadius: 6, pointBackgroundColor: '#F28C28', pointBorderColor: '#fff', pointBorderWidth: 2 }] }, options: axes }, 850, 520);
+
+    // ---------- HELPERS ----------
+    let y = 24;
+    const sections = [];
+    const addLogo = (x, yy2, w) => { if (logo) doc.addImage(logo.data, 'PNG', x, yy2, w, w * logo.h / logo.w, 'ckblogo'); };
+    const para = (x, y0, w, h, sk, col) => { doc.setFillColor(...col); doc.triangle(x + sk, y0, x + w + sk, y0, x + w, y0 + h, 'F'); doc.triangle(x + sk, y0, x + w, y0 + h, x, y0 + h, 'F'); };
+    const section = (title, newPage) => {
+      if (newPage || y > PH - 70) { doc.addPage(); y = 24; } else y += 2;
+      sections.push(title);
+      doc.setFillColor(...C.navy); doc.roundedRect(M, y, CW, 8, 1.5, 1.5, 'F');
+      doc.setFillColor(...C.orange); doc.rect(M, y, 3.2, 8, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
+      doc.text(`${sections.length}.  ${title}`, M + 7, y + 5.4);
+      y += 13;
+    };
+    const sub = txt => { doc.setTextColor(...C.navy); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text(T(txt), M, y + 3); y += 6; };
+    const note = txt => { doc.setTextColor(...C.mute); doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.text(T(txt), M, y + 3); y += 7; };
+    const tone = t => {
+      t = String(t || '');
+      if (/breakdown|overdue|kritis|tidak aktif|nonaktif/i.test(t)) return { f: [255, 211, 211], c: [204, 32, 32] };
+      if (/maintenance|due soon|segera/i.test(t)) return { f: [255, 224, 176], c: [180, 95, 0] };
+      if (/reminder|menunggu|pending/i.test(t)) return { f: [253, 235, 155], c: [138, 90, 0] };
+      if (/dalam perbaikan|tercatat/i.test(t)) return { f: [207, 229, 255], c: [18, 89, 181] };
+      if (/operational|normal|selesai|aktif|rendah/i.test(t)) return { f: [205, 242, 214], c: [19, 122, 58] };
+      return null;
+    };
+    const colorCols = idx => d => { if (d.section === 'body' && idx.includes(d.column.index)) { const t = tone(d.cell.raw); if (t) { d.cell.styles.fillColor = t.f; d.cell.styles.textColor = t.c; d.cell.styles.fontStyle = 'bold'; } } };
+    const tbl = cfg => {
+      if (!cfg.body.length) { note('Tidak ada data pada periode / filter ini.'); return; }
+      doc.autoTable(Object.assign({ theme: 'grid', startY: y, margin: { left: M, right: M, top: 24, bottom: 18 },
+        styles: { font: 'helvetica', fontSize: 7.6, cellPadding: 1.7, lineColor: C.line, lineWidth: .2, textColor: C.ink, valign: 'middle', overflow: 'linebreak' },
+        headStyles: { fillColor: C.navy, textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+        footStyles: { fillColor: [232, 240, 250], textColor: C.navy, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [248, 251, 254] }, showHead: 'everyPage', showFoot: 'lastPage', rowPageBreak: 'avoid' }, cfg));
+      y = doc.lastAutoTable.finalY + 8;
+    };
+    const ctr = { halign: 'center' }, rgt = { halign: 'right' };
+
+    // ---------- COVER ----------
+    doc.setFillColor(...C.navy); doc.rect(0, 0, PW, PH, 'F');
+    para(PW - 125, -2, 140, PH + 4, 26, C.navy2);
+    para(PW - 137, -2, 10, PH + 4, 26, C.orange);
+    para(PW - 150, -2, 3, PH + 4, 26, C.orange);
+    addLogo(M + 6, 18, 62);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(30); doc.setTextColor(255, 255, 255); doc.text('LAPORAN MONITORING', M + 6, 92);
+    doc.setTextColor(...C.orange); doc.text('FORKLIFT & KALMAR', M + 6, 106);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(13); doc.setTextColor(190, 210, 235); doc.text('Fleet Equipment Monitoring System  |  ' + jenisTxt, M + 6, 117);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+    const pw = doc.getTextWidth('PERIODE:  ' + periode) + 14;
+    doc.setFillColor(...C.orange); doc.roundedRect(M + 6, 126, pw, 10, 5, 5, 'F');
+    doc.setTextColor(255, 255, 255); doc.text('PERIODE:  ' + periode, M + 13, 132.5);
+    doc.setDrawColor(70, 105, 150); doc.setLineWidth(.4); doc.line(M + 6, 162, M + 130, 162);
+    [['DISUSUN OLEH', by], ['TANGGAL CETAK', printedAt], ['NO. DOKUMEN', docNo]].forEach(([l, v], i) => {
+      const x = M + 6 + i * 44; doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(150, 175, 205); doc.text(l, x, 170);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(255, 255, 255); doc.text(doc.splitTextToSize(T(v), 40), x, 175.5);
+    });
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(150, 175, 205); doc.text('Dokumen internal - CKB Logistik', M + 6, PH - 10);
+
+    // ---------- 1. RINGKASAN EKSEKUTIF ----------
+    section('RINGKASAN EKSEKUTIF', true);
+    const kw = (CW - 18) / 7;
+    [['TOTAL UNIT', units.length, 'Unit', [47, 139, 255]], ['OPERATIONAL', op, 'Unit', [34, 162, 79]], ['MAINTENANCE', mnt, 'Unit', [242, 127, 12]], ['BREAKDOWN', brk, 'Unit', [217, 44, 44]],
+     ['TOTAL HM', fmtN(totalHM, 1), 'Hour Meter', [91, 63, 196]], ['KONSUMSI BBM', fmtN(totalBBM, 1), 'Liter', [20, 105, 208]], ['SERVICE DUE', dueCount, 'Unit', [243, 165, 11]]].forEach(([l, v, u, col], i) => {
+      const x = M + i * (kw + 3);
+      doc.setFillColor(244, 247, 250); doc.setDrawColor(...C.line); doc.setLineWidth(.3); doc.roundedRect(x, y, kw, 22, 2, 2, 'FD');
+      doc.setFillColor(...col); doc.rect(x + .4, y + .4, kw - .8, 1.8, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.setTextColor(...C.mute); doc.text(l, x + kw / 2, y + 7.2, { align: 'center' });
+      doc.setFontSize(15); doc.setTextColor(...C.navy); doc.text(String(v), x + kw / 2, y + 14.6, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...C.mute); doc.text(u, x + kw / 2, y + 19.2, { align: 'center' });
+    });
+    y += 28;
+    const cw3 = (CW - 14) / 3, ch3 = cw3 * 520 / 850;
+    [['Status Unit Fleet', imgStatus], ['HM Operasional Bulanan ' + yy, imgHM], ['Konsumsi BBM Bulanan ' + yy + ' (Liter)', imgBBM]].forEach(([t, im], i) => {
+      const x = M + i * (cw3 + 7);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...C.navy); doc.text(t, x, y + 3);
+      doc.setDrawColor(...C.line); doc.roundedRect(x, y + 5, cw3, ch3, 1.5, 1.5, 'S'); doc.addImage(im, 'PNG', x, y + 5, cw3, ch3);
+    });
+    y += ch3 + 12;
+    sub('Catatan Ringkas');
+    const ratio = totalHM > 0 ? fmtN(totalBBM / totalHM, 2) + ' L/HM' : '-';
+    const ins = [
+      `Dari ${units.length} unit (${jenisTxt}), ${op} unit (${units.length ? Math.round(op / units.length * 100) : 0}%) berstatus Operational, ${mnt} Maintenance, dan ${brk} Breakdown.`,
+      `Pada periode ${periode}: total HM operasional ${fmtN(totalHM, 1)} HM, konsumsi BBM ${fmtN(totalBBM, 1)} Liter (rasio rata-rata ${ratio}).`,
+      `${dueCount} unit memasuki jadwal servis (sisa HM <= 20), ${overdue} di antaranya overdue. ${kelAktif.length} keluhan unit masih aktif.`,
+      `Total biaya maintenance periode ini ${rp(totalBiaya)} dari ${mntList.length} pekerjaan servis.`];
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(...C.ink);
+    ins.forEach(t => { const ls = doc.splitTextToSize(T(t), CW - 8); doc.setFillColor(...C.orange); doc.rect(M + 1, y + 1.2, 1.8, 1.8, 'F'); doc.text(ls, M + 6, y + 3); y += ls.length * 4.2 + 1.6; });
+
+    // ---------- 2. RINGKASAN PER UNIT ----------
+    section('MONITORING FLEET EQUIPMENT', true);
+    tbl({
+      head: [['No', 'No. Lambung', 'Jenis', 'Merk / Tipe', 'HM Terakhir', 'HM Periode', 'BBM Periode (L)', 'Sisa HM Servis', 'Status PM', 'Status Unit']],
+      body: units.map((u, i) => { const a = agg[String(u.No_Lambung)] || { hm: 0, bbm: 0 }, pm = pmList.find(p => String(p.No_Lambung) === String(u.No_Lambung)) || {};
+        return [i + 1, T(u.No_Lambung), T(getJenis(u)), T(u.Merk_Tipe || '-'), fmtN(u.HM_Terakhir, 1), fmtN(a.hm, 1), fmtN(a.bbm, 1), pm.Sisa_HM !== undefined ? fmtN(pm.Sisa_HM, 1) + ' HM' : '-', pmLabel(pm.Status_PM), getStatusUnit(u)]; }),
+      foot: [['', 'TOTAL', '', '', '', fmtN(totalHM, 1), fmtN(totalBBM, 1), '', '', '']],
+      columnStyles: { 0: Object.assign({ cellWidth: 11 }, ctr), 1: ctr, 2: ctr, 4: rgt, 5: rgt, 6: rgt, 7: rgt, 8: ctr, 9: ctr }, didParseCell: colorCols([8, 9]) });
+
+    // ---------- 3. DATA HM ----------
+    section('LOG PENCATATAN HM HARIAN', true);
+    note(`Periode ${periode} - ${hmList.length} pencatatan`);
+    tbl({
+      head: [['No', 'Tanggal', 'No. Lambung', 'Jenis', 'Operator', 'HM Awal', 'Status', 'HM Operasional']],
+      body: hmList.map((r, i) => [i + 1, fd(getTgl(r)), T(r.No_Lambung), jenisOf(r), T(r.Operator || '-'), fmtN(getHMAwal(r), 1), getHMStatus(r), Number(r.HM_Operasional || 0) > 0 ? fmtN(r.HM_Operasional, 1) + ' HM' : '-']),
+      foot: [['', '', '', '', '', '', 'TOTAL', fmtN(totalHM, 1) + ' HM']],
+      columnStyles: { 0: Object.assign({ cellWidth: 11 }, ctr), 1: ctr, 2: ctr, 3: ctr, 5: rgt, 6: ctr, 7: rgt }, didParseCell: colorCols([6]) });
+
+    // ---------- 4. KONSUMSI BBM ----------
+    section('KONSUMSI BBM', true);
+    sub('Rekap per Unit');
+    tbl({
+      head: [['No. Lambung', 'Jenis', 'Jumlah Pengisian', 'Total BBM (L)', 'HM Operasional', 'Rasio (L/HM)']],
+      body: units.map(u => { const a = agg[String(u.No_Lambung)]; return [T(u.No_Lambung), getJenis(u), a.n, fmtN(a.bbm, 1), fmtN(a.hm, 1), a.hm > 0 ? fmtN(a.bbm / a.hm, 2) : '-']; }),
+      foot: [['TOTAL', '', bbmList.length, fmtN(totalBBM, 1), fmtN(totalHM, 1), totalHM > 0 ? fmtN(totalBBM / totalHM, 2) : '-']],
+      columnStyles: { 0: ctr, 1: ctr, 2: ctr, 3: rgt, 4: rgt, 5: rgt } });
+    sub('Detail Pengisian');
+    tbl({
+      head: [['No', 'Tanggal', 'No. Lambung', 'Operator', 'HM Pengisian', 'Jumlah (L)', 'Jenis BBM', 'Keterangan']],
+      body: bbmList.map((r, i) => [i + 1, fd(getTgl(r)), T(r.No_Lambung), T(r.Operator || '-'), fmtN(getBBMHM(r), 1), fmtN(getBBMLiter(r), 1), T(getBBMJenis(r)), T(r.Keterangan || '-')]),
+      foot: [['', '', '', '', 'TOTAL', fmtN(totalBBM, 1) + ' L', '', '']],
+      columnStyles: { 0: Object.assign({ cellWidth: 11 }, ctr), 1: ctr, 2: ctr, 4: rgt, 5: rgt, 6: ctr } });
+
+    // ---------- 5. JADWAL PM ----------
+    section('JADWAL PREVENTIVE MAINTENANCE (PM)', true);
+    note('Status PM: Normal (> 20 HM), Reminder (<= 20 HM), Due Soon (<= 14 HM), Overdue (<= 0 HM).');
+    tbl({
+      head: [['No. Lambung', 'Jenis', 'Interval (HM)', 'Servis Terakhir', 'Target Berikutnya', 'HM Saat Ini', 'Sisa HM', 'Status PM']],
+      body: pmList.slice().sort((a, b) => Number(a.Sisa_HM) - Number(b.Sisa_HM)).map(p => [T(p.No_Lambung), T(getJenis(p)), fmtN(p.Interval_HM), fmtN(p.HM_Servis_Terakhir, 1), fmtN(p.Target_Servis_Berikutnya, 1), fmtN(p.HM_Saat_Ini, 1), fmtN(p.Sisa_HM, 1) + ' HM', pmLabel(p.Status_PM)]),
+      columnStyles: { 0: ctr, 1: ctr, 2: rgt, 3: rgt, 4: rgt, 5: rgt, 6: rgt, 7: ctr }, didParseCell: colorCols([7]) });
+
+    // ---------- 6. KELUHAN ----------
+    section('KELUHAN & PERBAIKAN UNIT', true);
+    note(`Keluhan periode ${periode} dan seluruh keluhan yang masih aktif - ${kelList.length} data`);
+    tbl({
+      head: [['ID', 'Tanggal', 'Unit', 'Operator', 'Kategori', 'Deskripsi', 'Urgensi', 'Status', 'Teknisi']],
+      body: kelList.map(k => [T(k.Keluhan_ID), fd(k.Tanggal_Keluhan), T(k.No_Lambung), T(k.Operator || '-'), T(k.Kategori_Kerusakan || '-'), T(k.Deskripsi || '-'), T(k.Urgensi || '-'), T(k.Status_Perbaikan || '-'), T(k.Teknisi || '-')]),
+      columnStyles: { 0: { cellWidth: 20 }, 1: Object.assign({ cellWidth: 20 }, ctr), 2: ctr, 5: { cellWidth: 62 }, 6: ctr, 7: ctr }, didParseCell: colorCols([6, 7]) });
+
+    // ---------- 7. MAINTENANCE ----------
+    section('RIWAYAT MAINTENANCE', true);
+    note(`Periode ${periode} - ${mntList.length} pekerjaan servis`);
+    tbl({
+      head: [['Tanggal', 'Unit', 'Jenis Pekerjaan', 'HM Servis', 'Target Berikutnya', 'Sparepart', 'Teknisi', 'Biaya']],
+      body: mntList.map(m => [fd(m.Tanggal_Servis), T(m.No_Lambung), T(m.Jenis_Pekerjaan || '-'), fmtN(m.HM_Servis, 1), fmtN(m.Target_HM_Berikutnya, 1), T(m.Sparepart || '-'), T(m.Teknisi || '-'), rp(m.Biaya)]),
+      foot: [['', '', '', '', '', '', 'TOTAL BIAYA', rp(totalBiaya)]],
+      columnStyles: { 0: ctr, 1: ctr, 3: rgt, 4: rgt, 7: rgt } });
+
+    // ---------- PENGESAHAN ----------
+    if (y > PH - 62) { doc.addPage(); y = 24; }
+    y += 6; sub('PENGESAHAN');
+    const sw = (CW - 20) / 3;
+    [['Disusun oleh', by], ['Diperiksa oleh', ''], ['Disetujui oleh', '']].forEach(([l, n], i) => {
+      const x = M + i * (sw + 10);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...C.ink); doc.text(l, x + sw / 2, y + 5, { align: 'center' });
+      doc.setDrawColor(...C.mute); doc.setLineWidth(.3); doc.line(x + 8, y + 32, x + sw - 8, y + 32);
+      if (n) { doc.setFont('helvetica', 'bold'); doc.text(T(n), x + sw / 2, y + 37, { align: 'center' }); }
+    });
+
+    // ---------- HEADER & FOOTER (semua halaman isi) ----------
+    const total = doc.getNumberOfPages();
+    for (let p = 2; p <= total; p++) {
+      doc.setPage(p);
+      doc.setFillColor(...C.navy); doc.rect(0, 0, PW, 15, 'F'); doc.setFillColor(...C.orange); doc.rect(0, 15, PW, 1.2, 'F');
+      addLogo(M, 3, 26);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(255, 255, 255); doc.text('LAPORAN MONITORING FORKLIFT & KALMAR', PW - M, 7, { align: 'right' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(190, 210, 235); doc.text('Periode: ' + periode + '  |  ' + jenisTxt, PW - M, 11.6, { align: 'right' });
+      doc.setDrawColor(...C.line); doc.setLineWidth(.3); doc.line(M, PH - 12, PW - M, PH - 12);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(...C.mute);
+      doc.text('Dicetak ' + printedAt + ' oleh ' + T(by), M, PH - 7.5);
+      doc.text('Dokumen Internal - CKB Logistik  |  ' + docNo, PW / 2, PH - 7.5, { align: 'center' });
+      doc.text(`Halaman ${p - 1} dari ${total - 1}`, PW - M, PH - 7.5, { align: 'right' });
+    }
+    doc.save(`Laporan_Monitoring_Forklift_Kalmar_${periode.replace(/\s+/g, '_')}_${now.toISOString().slice(0, 10)}.pdf`);
+  }
+
+  // ===== Inisialisasi: langsung tampil tanpa login =====
+  (function init() {
+    const now = new Date();
+    document.getElementById('filterBulan').value = String(now.getMonth() + 1).padStart(2, '0');
+    document.getElementById('filterTahun').value = String(now.getFullYear());
+    tickClock(); setInterval(tickClock, 30000);
+    refreshAdminData();
+    setInterval(() => refreshAdminData(), 5 * 60 * 1000); // auto-refresh tiap 5 menit
+  })();
+
+  // PWA: Service Worker & tombol Pasang Aplikasi (FORKAL)
+  let deferredInstallPrompt = null;
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.classList.remove('hidden');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.classList.add('hidden');
+  });
+  async function installPwaApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.classList.add('hidden');
+  }
+</script>
+</body>
+</html>
